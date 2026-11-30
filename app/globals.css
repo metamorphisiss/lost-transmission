@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cabinet: #12090c;
+  --color-cabinet-raised: #1f1317;
+  --color-hairline: #3d2c31;
+  --color-lettering: #f1e6d6;
+  --color-lettering-muted: #a99a8c;
+  --color-ink: #ff5c61;
+  --color-phosphor: #9dff7a;
+  --color-amber: #e3a857;
+  --color-static: #6e5c61;
+  --font-sans: "Jost Variable", "Jost", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-slip: "Major Mono Display", ui-monospace, monospace;
+  --ease-dark: cubic-bezier(.455, .03, .515, .955);
+  --ease-scene: cubic-bezier(.65, 0, .35, 1);
+}
+
+html { background: var(--color-cabinet); color-scheme: dark; }
+body {
+  margin: 0; min-height: 100dvh; background: var(--color-cabinet); color: var(--color-lettering);
+  font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+::selection { background: var(--color-ink); color: var(--color-cabinet); }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--color-phosphor); outline-offset: 2px; }
+
+.label { font-size: 11px; letter-spacing: .4em; text-transform: uppercase; }
+.readout { font-family: var(--font-mono); letter-spacing: .08em; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 16px; top: 56px; z-index: 100; background: var(--color-cabinet); padding: 8px 12px; }
+
+/* marching dotted hairlines, as on the Dark site */
+.dotted-frame { position: absolute; inset: 0; pointer-events: none; }
+.dotted-frame rect { fill: none; stroke: var(--color-lettering-muted); stroke-width: 1; stroke-dasharray: 1 5; animation: march 1.2s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -6; } }
+
+/* slow forward drift: the endless feeling */
+.drift { animation: drift 40s var(--ease-scene) infinite alternate; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.04); } }
+
+/* scroll hint: a needle that grows, slides and fades */
+.scroll-hint { width: 1px; height: 40px; background: var(--color-ink); transform-origin: top; animation: hint 2.4s var(--ease-dark) infinite; }
+@keyframes hint { 0% { transform: scaleY(0); opacity: 0 } 30% { transform: scaleY(1); opacity: 1 } 80% { transform: translateY(24px) scaleY(.3); opacity: 0 } 100% { opacity: 0 } }
+
+.ringing { animation: ring .12s linear infinite; }
+@keyframes ring { 0% { transform: translate(0,0) } 25% { transform: translate(1px,0) } 75% { transform: translate(-1px,0) } }
+
+.glitch-out { animation: glitchout .9s steps(6) forwards; }
+@keyframes glitchout { 0% { opacity: 0; clip-path: inset(40% 0 40% 0) } 30% { opacity: 1; clip-path: inset(10% 0 60% 0) } 60% { clip-path: inset(0 0 0 0) } 100% { opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .drift, .ringing, .scroll-hint { animation: none !important; }
+}

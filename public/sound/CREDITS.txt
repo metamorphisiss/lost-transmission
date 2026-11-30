@@ -1,0 +1,25 @@
+static: "Radio tuning-static-interference" by quantumriver (freesound.org/s/552160), CC0
+static2: "sfx-radio-static.flac" by Starscade (freesound.org/s/397311), CC0
+sweep: "FM Radio Tuning Sweep" by davidbain (freesound.org/s/259706), CC0
+drone: "abandoned warehouse" by Kostrava (freesound.org/s/240895), CC0
+ominous: "Ominous Background" by Zat_Dude (freesound.org/s/402439), CC0
+hum: "Room_Tone_Ambience_Medium_Control_Low_Hum.wav" by gchase (freesound.org/s/144046), CC0
+ring: "Old Rotary Phone Ringing - Western Electric Bell 500 phone" by mycompasstv (freesound.org/s/456433), CC0
+pickup: "Foley_Phone_Old_PickUp_HangUp_Mono.wav" by Nox_Sound (freesound.org/s/559475), CC0
+rewind: "Tape recorder rewind (Fanmade)" by simplewave (freesound.org/s/372876), CC0
+tape: "FXLM maltreated tape recorder.wav" by LudwigMueller (freesound.org/s/110214), CC0
+typewriter: "Typewriter.mp3" by pakasit21 (freesound.org/s/138049), CC0
+tear: "Ripping Paper" by aldenroth2 (freesound.org/s/272028), CC0
+valve: "Vacuum Tube Hum Radio" by SoundsofTheMachine (freesound.org/s/832951), CC0
+fluoro: "Faulty Fluorescent Light Starter &amp; Hum.wav" by EverydaySounds (freesound.org/s/125064), CC0
+heartbeat: "Four Heartbeats HQ_BeatSmith.wav" by Lunardrive (freesound.org/s/22416), CC0
+numbers: "Numbers Station SW 7.25MHz (0945 24 July 2012)" by mugwood (freesound.org/s/161693), CC0
+musicbox: "Spooky music box radio broadcast" by Macintrash (freesound.org/s/258174), CC0
+whispers: "Ghost Whispers" by Litruv (freesound.org/s/175944), CC0
+whisper2: "Creepy Whispering" by RaspberryTickle (freesound.org/s/234044), CC0
+glitch: "Electric static interference sound" by dotY21 (freesound.org/s/347698), CC0
+tick: "ClockTickSound_01.wav" by abyeditsound (freesound.org/s/450509), CC0
+click: "Metal click" by alexdarek (freesound.org/s/698136), CC0
+flicker: "Lights Flicker On.wav" by mmaruska (freesound.org/s/232447), CC0
+switch: "Flicking a Switch" by njjjjjjjjjjjjjjjjjjjjjjjj (freesound.org/s/566176), CC0
+tvoff: "TV_Switch_Off" by SignatureSoundsOrg (freesound.org/s/872647), CC0
