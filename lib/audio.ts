@@ -11,14 +11,28 @@ const FILES = [
 export type Sound = (typeof FILES)[number];
 
 type Loop = { src: AudioBufferSourceNode; gain: GainNode; filter: BiquadFilterNode };
+export type Mix = { volume: number; ambience: number; effects: number; muted: boolean };
+
+const MIX_KEY = 'klst-mix';
+const DEFAULT_MIX: Mix = { volume: 0.9, ambience: 1, effects: 1, muted: false };
+
+function readMix(): Mix {
+  try { return { ...DEFAULT_MIX, ...JSON.parse(localStorage.getItem(MIX_KEY) || '{}') }; } catch { return { ...DEFAULT_MIX }; }
+}
 
 class Director {
   ctx: AudioContext | null = null;
   private master!: GainNode;
   private muffle!: BiquadFilterNode;
+  // loops (the building, the rooms) and one-shots (clicks, glitches) each have their own fader
+  private ambience!: GainNode;
+  private effects!: GainNode;
+  mix: Mix = DEFAULT_MIX;
   private buffers = new Map<Sound, AudioBuffer>();
   private loading = new Map<Sound, Promise<AudioBuffer | null>>();
   private loops = new Map<string, Loop>();
+  // what each scene has asked to hear, even while the power is off, so it starts the moment the power comes on
+  private wanted = new Map<string, [Sound, number, number, number]>();
   on = false;
 
   private async init() {
@@ -34,7 +48,30 @@ class Director {
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     this.master.connect(this.muffle).connect(comp).connect(ctx.destination);
+    this.mix = readMix();
+    this.ambience = ctx.createGain();
+    this.ambience.gain.value = this.mix.ambience;
+    this.ambience.connect(this.master);
+    this.effects = ctx.createGain();
+    this.effects.gain.value = this.mix.effects;
+    this.effects.connect(this.master);
   }
+
+  private masterLevel() { return this.on && !this.mix.muted ? this.mix.volume : 0; }
+
+  /** Change the visitor's mix. It is remembered for next time. */
+  setMix(next: Partial<Mix>) {
+    if (!this.ctx) this.mix = readMix();
+    this.mix = { ...this.mix, ...next };
+    try { localStorage.setItem(MIX_KEY, JSON.stringify(this.mix)); } catch { /* private window */ }
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.master.gain.setTargetAtTime(this.masterLevel(), t, 0.1);
+    this.ambience.gain.setTargetAtTime(this.mix.ambience, t, 0.1);
+    this.effects.gain.setTargetAtTime(this.mix.effects, t, 0.1);
+  }
+
+  getMix(): Mix { return this.ctx ? this.mix : readMix(); }
 
   load(name: Sound): Promise<AudioBuffer | null> {
     if (this.buffers.has(name)) return Promise.resolve(this.buffers.get(name)!);
@@ -53,10 +90,13 @@ class Director {
     if (on) {
       await this.init();
       await this.ctx!.resume();
-      this.master.gain.setTargetAtTime(0.9, this.ctx!.currentTime, 0.6);
+      this.master.gain.setTargetAtTime(this.masterLevel(), this.ctx!.currentTime, 0.6);
+      const pending = [...this.wanted.entries()];
       // the building itself: always there once the power is on
       this.loop('drone', 'drone', 0.5);
       this.loop('hum', 'hum', 0.25);
+      // then whatever the open scene asked for (a room may want the drone quieter)
+      pending.forEach(([key, [name, vol, rate, lowpass]]) => this.loop(key, name, vol, rate, lowpass));
     } else if (this.ctx) {
       this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.2);
     }
@@ -64,6 +104,7 @@ class Director {
 
   /** Start (or retarget) a named loop at a volume. Volume 0 fades it out. */
   async loop(key: string, name: Sound, vol: number, rate = 1, lowpass = 18000) {
+    this.wanted.set(key, [name, vol, rate, lowpass]); // a 0 is kept too: the 2026 room silences the drone
     if (!this.on || !this.ctx) return;
     const t = this.ctx.currentTime;
     const cur = this.loops.get(key);
@@ -85,13 +126,14 @@ class Director {
     filter.frequency.value = lowpass;
     const gain = this.ctx.createGain();
     gain.gain.value = 0;
-    src.connect(filter).connect(gain).connect(this.master);
+    src.connect(filter).connect(gain).connect(this.ambience);
     src.start(0, Math.random() * buf.duration);
     gain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.8);
     this.loops.set(key, { src, gain, filter });
   }
 
   stopLoop(key: string) {
+    this.wanted.delete(key);
     const l = this.loops.get(key);
     if (!l || !this.ctx) return;
     l.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4);
@@ -115,7 +157,7 @@ class Director {
     src.playbackRate.value = rate;
     const g = this.ctx.createGain();
     g.gain.value = vol;
-    src.connect(g).connect(this.master);
+    src.connect(g).connect(this.effects);
     src.start();
     return buf.duration / rate;
   }

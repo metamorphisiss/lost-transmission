@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { audio } from '@/lib/audio';
-import { ROOMS, setGame, useGame, visitRoom, type Room } from '@/lib/game';
+import { ROOMS, game, setGame, useGame, visitRoom, type Room } from '@/lib/game';
 import { useNear, usePath, useReducedMotion } from '@/lib/hooks';
 import { DecayCard, DitherVeil, FaultyTerminal, MorphSlider, ParticleText } from './effects';
 import { HiddenItem } from './Chrome';
@@ -138,15 +138,37 @@ function NightLog({ onLead }: { onLead: () => void }) {
 }
 
 /* ---------- 2009: footage of corridor B, watched through a lens ---------- */
+/** Static, made once: a few frames of grain and the scanlines, laid over the footage instead of touching every pixel. */
+function makeGrain(w: number, h: number) {
+  return Array.from({ length: 4 }, () => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d')!; const img = x.createImageData(w, h); const d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 34; }
+    x.putImageData(img, 0, 0);
+    return c;
+  });
+}
+function makeScanlines(w: number, h: number) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d')!; x.fillStyle = 'rgba(0,0,0,.18)';
+  for (let y = 0; y < h; y += 3) x.fillRect(0, y, w, 1);
+  return c;
+}
+
 function Camera() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const lens = useRef<HTMLCanvasElement>(null);
+  // the tape clock lives in a ref and drives the canvas; React only hears about it ten times a second
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState<string | null>(null);
   const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
   const tRef = useRef(0);
-  tRef.current = t;
+  const playingRef = useRef(true);
+  const ptRef = useRef<{ x: number; y: number } | null>(null);
+  const panRef = useRef(0);
+  playingRef.current = playing;
+  ptRef.current = pt;
   const W = 960, H = 540;
   const BOY: [number, number] = [0.3, 0.52];
   const OP: [number, number] = [0.84, 0.92];
@@ -158,13 +180,17 @@ function Camera() {
   };
   useEffect(() => { audio.loop('room', 'valve', 0.25, 0.6); return () => audio.stopLoop('room'); }, []);
   useEffect(() => {
-    const c = canvas.current!.getContext('2d', { willReadFrequently: true })!;
-    let raf = 0, last = performance.now(), flick = 1;
+    const c = canvas.current!.getContext('2d')!;
+    const grain = makeGrain(W / 2, H / 2);
+    const lines = makeScanlines(W, H);
+    let raf = 0, last = performance.now(), lastUi = 0, flick = 1;
     const draw = (now: number) => {
-      const dt = (now - last) / 1000; last = now;
-      if (playing) setT((v) => (v + dt / 40) % 1);
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (playingRef.current) tRef.current = (tRef.current + dt / 40) % 1;
+      if (now - lastUi > 100) { lastUi = now; setT(tRef.current); }
       const time = tRef.current;
       const pan = Math.sin(now / 4000) * 30;
+      panRef.current = pan;
       c.fillStyle = '#0d0b0b'; c.fillRect(0, 0, W, H);
       const vx = W / 2 + pan, vy = H * 0.42;
       c.strokeStyle = 'rgba(200,200,190,.35)'; c.lineWidth = 1.5;
@@ -179,56 +205,54 @@ function Camera() {
       flick = Math.random() < 0.04 ? 0.2 : Math.min(1, flick + 0.05);
       const g = c.createRadialGradient(vx, 40, 4, vx, 40, 260); g.addColorStop(0, `rgba(230,230,210,${0.35 * flick})`); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.fillRect(0, 0, W, H);
+      // the figures stand in the corridor, so they pan with it
       figures(time).forEach((f) => {
-        c.fillStyle = f.id === 'boy' ? 'rgba(15,12,12,.95)' : 'rgba(255,92,97,.35)';
-        c.beginPath(); c.arc(f.x, f.y - f.h * 0.86, f.h * 0.11, 0, Math.PI * 2); c.fill();
-        c.fillRect(f.x - f.h * 0.13, f.y - f.h * 0.74, f.h * 0.26, f.h * 0.5);
-        c.fillRect(f.x - f.h * 0.1, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26); c.fillRect(f.x + f.h * 0.02, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26);
+        const fx = f.x + pan;
+        c.fillStyle = f.id === 'boy' ? 'rgba(15,12,12,.95)' : 'rgba(150,150,140,.45)';
+        c.beginPath(); c.arc(fx, f.y - f.h * 0.86, f.h * 0.11, 0, Math.PI * 2); c.fill();
+        c.fillRect(fx - f.h * 0.13, f.y - f.h * 0.74, f.h * 0.26, f.h * 0.5);
+        c.fillRect(fx - f.h * 0.1, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26); c.fillRect(fx + f.h * 0.02, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26);
       });
-      const img = c.getImageData(0, 0, W, H); const d = img.data;
+      c.drawImage(grain[(Math.random() * grain.length) | 0], (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, W + 20, H + 20);
+      c.drawImage(lines, 0, 0);
       const bar = ((now / 12) % (H + 120)) - 60;
-      for (let i = 0; i < d.length; i += 4) {
-        const y = (i / 4 / W) | 0;
-        const n = (Math.random() - 0.5) * 38 + (Math.abs(y - bar) < 40 ? 22 : 0) - (y % 3 === 0 ? 14 : 0);
-        const l = (d[i] + d[i + 1] + d[i + 2]) / 3 + n;
-        d[i] = l * 0.9; d[i + 1] = l; d[i + 2] = l * 0.88;
+      c.fillStyle = 'rgba(230,230,210,.07)'; c.fillRect(0, bar - 40, W, 80);
+      const p = ptRef.current, l = lens.current?.getContext('2d');
+      if (p && l) {
+        l.clearRect(0, 0, 220, 220);
+        l.save(); l.beginPath(); l.arc(110, 110, 108, 0, Math.PI * 2); l.clip();
+        l.drawImage(canvas.current!, p.x - 44, p.y - 44, 88, 88, 0, 0, 220, 220);
+        l.restore();
       }
-      c.putImageData(img, 0, 0);
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [playing]);
-  useEffect(() => {
-    if (!pt || !lens.current || !canvas.current) return;
-    const l = lens.current.getContext('2d')!;
-    l.clearRect(0, 0, 220, 220);
-    l.save(); l.beginPath(); l.arc(110, 110, 108, 0, Math.PI * 2); l.clip();
-    l.drawImage(canvas.current, pt.x - 44, pt.y - 44, 88, 88, 0, 0, 220, 220);
-    l.restore();
-  });
+  }, []);
   const toCanvas = (e: React.PointerEvent) => {
     const r = canvas.current!.getBoundingClientRect();
     return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
   };
   const click = (e: React.PointerEvent) => {
     const p = toCanvas(e);
-    const hit = figures(t).find((f) => Math.abs(p.x - f.x) < f.h * 0.3 && p.y > f.y - f.h && p.y < f.y + 10);
+    setPt(p);
+    const hit = figures(tRef.current).find((f) => { const fx = f.x + panRef.current; return Math.abs(p.x - fx) < f.h * 0.3 && p.y > f.y - f.h && p.y < f.y + 10; });
     if (hit) { setPlaying(false); setSeen(hit.id); audio.play('heartbeat', 0.7); audio.play('glitch', 0.4); }
   };
+  const scrub = (v: number) => { tRef.current = v; setT(v); };
   const stamp = (v: number) => { const s = Math.floor(2 * 3600 + 14 * 60 + v * 600); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   return (
-    <div className="relative grid h-full w-full place-items-start justify-center overflow-y-auto px-6 pb-10">
+    <div className="relative grid w-full place-items-start justify-center px-6 pb-10">
       <div className="flex w-full max-w-6xl flex-col gap-5">
         <div className="relative overflow-hidden rounded-[18px] border-[10px] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
-          <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video max-h-[62vh] w-full cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
+          <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video max-h-[62vh] w-full touch-none grayscale pointer-fine:cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
           <div className="pointer-events-none absolute left-5 top-4 text-[20px] tracking-[0.15em] text-lettering"><span className="blink-rec text-ink">&#9679;</span> REC &middot; CAM 4 &middot; CORRIDOR B</div>
           <div className="pointer-events-none absolute right-5 top-4 text-[20px] tracking-[0.15em] text-amber">30.11.1975 &middot; {stamp(t)}</div>
-          {pt && <canvas ref={lens} width={220} height={220} className="pointer-events-none absolute rounded-full border-2 border-lettering/70 shadow-[0_0_30px_rgba(0,0,0,.8)]" style={{ left: (pt.x / W) * 100 + '%', top: (pt.y / H) * 100 + '%', width: 220, height: 220, transform: 'translate(-50%,-50%)' }} />}
+          {pt && <canvas ref={lens} width={220} height={220} className="pointer-events-none absolute aspect-square w-[min(220px,32vw)] rounded-full border-2 border-lettering/70 grayscale shadow-[0_0_30px_rgba(0,0,0,.8)]" style={{ left: (pt.x / W) * 100 + '%', top: (pt.y / H) * 100 + '%', transform: 'translate(-50%,-50%)' }} />}
         </div>
         <div className="flex items-center gap-5">
           <button onClick={() => setPlaying((p) => !p)} className="key key-sm w-40">{playing ? 'Pause' : 'Play'}</button>
-          <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); setT(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape" className="h-2 flex-1 accent-[#ff5c61]" />
+          <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); scrub(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape" className="h-2 flex-1 accent-[#ff5c61]" />
           <span className="w-40 text-right text-[20px] text-amber">{stamp(t)}</span>
         </div>
         <div aria-live="polite" className="min-h-[90px] text-[24px] leading-10">
@@ -257,17 +281,21 @@ function poster(lines: { big: string; who: string; seen: string; req: string }):
   x.fillStyle = '#b8323a'; x.fillText(lines.req.slice(0, 34), 450, 1090);
   return c.toDataURL('image/jpeg', 0.85);
 }
+const posters = new Map<string, { image: string }[]>();
 function Missing() {
   const path = usePath() || '/';
   const [items, setItems] = useState<{ image: string }[] | null>(null);
   useEffect(() => {
-    const d = new Date();
-    setItems([
+    const day = new Date().toLocaleDateString('en-GB');
+    const key = `${path}|${day}`;
+    if (!posters.has(key)) posters.set(key, [
       { image: poster({ big: 'MISSING', who: 'BOY, 12', seen: 'LAST SEEN 30.11.1975', req: 'A PAGE NOBODY BUILT' }) },
-      { image: poster({ big: 'MISSING', who: 'YOU', seen: `LAST SEEN ${d.toLocaleDateString('en-GB')}`, req: path.toUpperCase() }) },
+      { image: poster({ big: 'MISSING', who: 'YOU', seen: `LAST SEEN ${day}`, req: path.toUpperCase() }) },
     ]);
+    setItems(posters.get(key)!);
     audio.loop('drone', 'drone', 0); audio.loop('hum', 'hum', 0);
-    return () => { audio.loop('drone', 'drone', 0.5); audio.loop('hum', 'hum', 0.25); };
+    // hand the building back at the level it should be: quiet if another room is open, full if we're back in the station
+    return () => { audio.loop('drone', 'drone', game().openRoom ? 0.15 : 0.5); audio.loop('hum', 'hum', 0.25); };
   }, [path]);
   return (
     <div className="relative grid h-full w-full place-items-center px-8">

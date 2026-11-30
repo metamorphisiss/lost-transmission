@@ -104,7 +104,7 @@ export function Gate() {
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6 lg:items-end">
-        <WatcherCam size={260} className="drop-shadow-[0_20px_40px_rgba(0,0,0,.6)]" />
+        <WatcherCam size={260} />
         <div className="w-full max-w-[720px] overflow-hidden border border-hairline bg-cabinet/70 p-4 backdrop-blur-sm">
           <div className="mb-3 flex justify-between text-[20px] tracking-[0.18em] text-lettering-muted">
             <span>LOST REQUESTS</span><span className="text-ink"><span className="blink-rec">&#9679;</span> LIVE</span>

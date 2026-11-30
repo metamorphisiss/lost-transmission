@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { audio } from '@/lib/audio';
 import { useReducedMotion } from '@/lib/hooks';
 
+const STARE_MS = 1500;
+
 /**
  * A ceiling security dome with an eye in it.
  * Idle: it pans the room like a camera on a motor.
@@ -14,15 +16,27 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
   const iris = useRef<SVGGElement>(null);
   const pupil = useRef<SVGCircleElement>(null);
   const housing = useRef<SVGGElement>(null);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const [lid, setLid] = useState(0.35);
   const [zoom, setZoom] = useState(false);
   const reduced = useReducedMotion();
 
-  const blink = (ms = 140) => { setLid(1); setTimeout(() => setLid(0.35), ms); };
+  // every timeout goes through here, so none of them fire after the camera is gone
+  const later = (fn: () => void, ms: number) => {
+    const id = setTimeout(() => { timers.current.delete(id); fn(); }, ms);
+    timers.current.add(id);
+  };
+  const blink = (ms = 140) => { setLid(1); later(() => setLid(0.35), ms); };
+
+  useEffect(() => {
+    const pending = timers.current;
+    return () => { pending.forEach(clearTimeout); pending.clear(); };
+  }, []);
 
   useEffect(() => {
     if (reduced) return;
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, stare = 0, lastMove = 0, dil = 9, tdil = 9, sway = 0, tsway = 0;
+    let tx = 0, ty = 0, x = 0, y = 0, jx = 0, jy = 0, raf = 0, lastMove = 0, staredFrom = 0, near = false;
+    let dil = 9, tdil = 9, sway = 0, tsway = 0;
     const move = (e: PointerEvent) => {
       const r = ref.current?.getBoundingClientRect();
       if (!r) return;
@@ -35,24 +49,29 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
       ty = Math.sin(a) * 14 * d;
       tsway = Math.max(-8, Math.min(8, (e.clientX - cx) / 60)); // the whole dome swivels a little
       tdil = 6 + Math.max(0, 1 - dist / 600) * 9; // closer = wider pupil
-      stare = dist < r.width * 0.4 ? stare + 1 : 0;
-      if (stare === 90) { blink(); stare = 0; }
+      near = dist < r.width * 0.4;
     };
     const tick = (now: number) => {
       // idle: slow motorised pan, with a pause at each end, like a real camera
       if (now - lastMove > 2500) {
+        near = false;
         const phase = (now / 1000) % 9;
         const pan = phase < 3.5 ? -1 + (phase / 3.5) * 2 : phase < 4.5 ? 1 : phase < 8 ? 1 - ((phase - 4.5) / 3.5) * 2 : -1;
         tx = pan * 24; ty = 6; tsway = pan * 6; tdil = 8;
       }
-      x += (tx - x) * 0.07; y += (ty - y) * 0.07; dil += (tdil - dil) * 0.08; sway += (tsway - sway) * 0.05;
+      // staring is measured in time, not in mouse events
+      if (!near) staredFrom = 0;
+      else if (!staredFrom) staredFrom = now;
+      else if (now - staredFrom > STARE_MS) { blink(); staredFrom = now; }
+      jx *= 0.94; jy *= 0.94;
+      x += (tx + jx - x) * 0.07; y += (ty + jy - y) * 0.07; dil += (tdil - dil) * 0.08; sway += (tsway - sway) * 0.05;
       iris.current?.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
       pupil.current?.setAttribute('r', dil.toFixed(2));
       housing.current?.setAttribute('transform', `rotate(${sway.toFixed(2)} 120 10)`);
       raf = requestAnimationFrame(tick);
     };
     // every so often it twitches, as if it heard something
-    const twitch = setInterval(() => { tx += (Math.random() - 0.5) * 30; ty += (Math.random() - 0.5) * 10; }, 4000 + Math.random() * 3000);
+    const twitch = setInterval(() => { jx = (Math.random() - 0.5) * 30; jy = (Math.random() - 0.5) * 10; }, 4000 + Math.random() * 3000);
     const blinker = setInterval(() => blink(), 7000 + Math.random() * 5000);
     addEventListener('pointermove', move);
     raf = requestAnimationFrame(tick);
@@ -63,8 +82,8 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
     setZoom(true);
     audio.play('click', 0.9, 0.7);
     audio.play('glitch', 0.4);
-    setTimeout(() => blink(220), 300);
-    setTimeout(() => setZoom(false), 900);
+    later(() => blink(220), 300);
+    later(() => setZoom(false), 900);
   };
 
   return (
@@ -76,7 +95,7 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
         height={size * 0.83}
         onClick={snap}
         aria-hidden
-        className="transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]"
+        className="drop-shadow-[0_20px_40px_rgba(0,0,0,.6)] transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]"
         style={{ transform: zoom ? 'scale(1.35)' : 'scale(1)', transformOrigin: '50% 30%' }}
       >
         <defs>
@@ -104,16 +123,20 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
               <circle ref={pupil} cx="120" cy="126" r="9" fill="#05030a" />
               <circle cx="113" cy="119" r="3.5" fill="#fff" opacity=".85" />
             </g>
-            <rect x="50" y="40" width="140" height={20 + lid * 120} fill="url(#wc-skin)" style={{ transition: 'height .12s' }} />
-            <path d={`M56 ${60 + lid * 120} Q120 ${76 + lid * 120} 184 ${60 + lid * 120}`} stroke="#5a4034" strokeWidth="3" fill="none" />
-            {[64, 76, 88, 100, 112].map((lx) => (
-              <line key={lx} x1={lx} y1={60 + lid * 120 + (lx - 56) * 0.18} x2={lx - 6} y2={70 + lid * 120 + (lx - 56) * 0.18} stroke="#3a2a22" strokeWidth="1" />
-            ))}
+            {/* the eyelid slides down as one piece, so the blink animates in every browser */}
+            <g style={{ transform: `translateY(${lid * 120}px)`, transition: 'transform .12s' }}>
+              <rect x="50" y="-80" width="140" height="140" fill="url(#wc-skin)" />
+              <path d="M56 60 Q120 76 184 60" stroke="#5a4034" strokeWidth="3" fill="none" />
+              {[64, 76, 88, 100, 112].map((lx) => (
+                <line key={lx} x1={lx} y1={60 + (lx - 56) * 0.18} x2={lx - 6} y2={70 + (lx - 56) * 0.18} stroke="#3a2a22" strokeWidth="1" />
+              ))}
+            </g>
           </g>
           <ellipse cx="120" cy="120" rx="62" ry="58" fill="none" stroke="#3d2c31" strokeWidth="2" />
         </g>
         <circle cx="176" cy="44" r="3" fill="#ff5c61" className="blink-rec" />
       </svg>
+      {/* the shadow lives on the svg, not on a parent: a filter on any parent would shrink this flash to the camera's box */}
       {zoom && <div aria-hidden className="pointer-events-none fixed inset-0 z-[66] bg-lettering/20" style={{ animation: 'powerflick .5s steps(1) 1' }} />}
     </div>
   );

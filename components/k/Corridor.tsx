@@ -82,6 +82,7 @@ function WallEyes({ x, y, scale, magic }: { x: number; y: number; scale: number;
           onPointerDown={start}
           onPointerUp={stop}
           onPointerLeave={stop}
+          onPointerCancel={stop}
           onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start(); }}
           onKeyUp={stop}
           aria-label="A pair of eyes that never blinks. Press and hold to take it."
@@ -130,8 +131,9 @@ export function Corridor() {
   useEffect(() => {
     const on = () => setShaking(true), off = () => setShaking(false);
     const el = ref.current;
-    el?.addEventListener('pointerdown', on); addEventListener('pointerup', off);
-    return () => { el?.removeEventListener('pointerdown', on); removeEventListener('pointerup', off); };
+    // touch screens often end a press with pointercancel instead of pointerup
+    el?.addEventListener('pointerdown', on); addEventListener('pointerup', off); addEventListener('pointercancel', off); addEventListener('blur', off);
+    return () => { el?.removeEventListener('pointerdown', on); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); removeEventListener('blur', off); };
   }, [ref]);
 
   return (

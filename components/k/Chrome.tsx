@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { audio } from '@/lib/audio';
+import { audio, type Mix } from '@/lib/audio';
 import { itemSrc, ITEMS, ITEM_ORDER, findItem, objective, setGame, useGame, type ItemId } from '@/lib/game';
 import { useReducedMotion } from '@/lib/hooks';
 import { HalftoneReveal, SplitFlapText } from './effects';
@@ -63,6 +63,35 @@ export function PowerSwitch({ big = false }: { big?: boolean }) {
         {big && on && <span className="text-[19px] text-lettering-muted">The station is listening.</span>}
       </span>
     </button>
+  );
+}
+
+/** The station's mixing desk: master volume, mute, and separate faders for the building and the effects. */
+function Mixer() {
+  const on = useGame((s) => s.power);
+  const [open, setOpen] = useState(false);
+  const [mix, setMixState] = useState<Mix>({ volume: 0.9, ambience: 1, effects: 1, muted: false });
+  useEffect(() => { setMixState(audio.getMix()); }, []);
+  const set = (next: Partial<Mix>) => { audio.setMix(next); setMixState(audio.getMix()); };
+  if (!on) return null;
+  const faders: [keyof Omit<Mix, 'muted'>, string][] = [['volume', 'VOLUME'], ['ambience', 'AMBIENCE'], ['effects', 'EFFECTS']];
+  return (
+    <div className="relative flex items-center gap-2">
+      <button onClick={() => set({ muted: !mix.muted })} aria-pressed={mix.muted} className="key key-sm">{mix.muted ? 'UNMUTE' : 'MUTE'}</button>
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="klst-mixer" className="key key-sm">MIX</button>
+      <AnimatePresence>
+        {open && (
+          <motion.div id="klst-mixer" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.25 }} className="absolute bottom-full left-0 mb-3 flex w-[min(320px,calc(100vw-32px))] flex-col gap-4 border border-hairline bg-cabinet/95 p-5 backdrop-blur">
+            {faders.map(([k, label]) => (
+              <label key={k} className="flex flex-col gap-2">
+                <span className="flex justify-between text-[16px] tracking-[0.18em] text-lettering-muted">{label}<span className="text-amber">{Math.round(mix[k] * 100)}</span></span>
+                <input type="range" min={0} max={100} value={Math.round(mix[k] * 100)} onChange={(e) => set({ [k]: Number(e.target.value) / 100 })} disabled={mix.muted} className="h-2 w-full accent-[#9dff7a] disabled:opacity-40" />
+              </label>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -222,7 +251,7 @@ export function Chrome() {
         <div className="pointer-events-auto flex min-h-12 items-center"><Clock /></div>
       </header>
       <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-3 px-6 pb-4 sm:px-10">
-        <div className="pointer-events-auto"><PowerSwitch /></div>
+        <div className="pointer-events-auto flex items-end gap-4"><PowerSwitch /><Mixer /></div>
         <Satchel />
         <a href="#exit" className="pointer-events-auto inline-flex min-h-12 items-center text-[18px] tracking-[0.18em] text-lettering-muted hover:text-lettering">SKIP &darr;</a>
       </footer>
