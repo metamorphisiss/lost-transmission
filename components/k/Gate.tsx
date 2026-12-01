@@ -74,8 +74,8 @@ export function Gate() {
   return (
     <section aria-labelledby="gate-title" className="relative grid min-h-dvh items-center gap-12 px-4 pb-28 pt-24 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:px-[6vw]">
       <div className="relative z-10 flex max-w-2xl flex-col gap-7">
-        <p className="text-[20px] tracking-[0.2em] text-amber">KLST &middot; LOST REQUESTS DESK &middot; SINCE 30.11.1975</p>
-        <h1 id="gate-title" className="f-display sig-glitch text-[clamp(40px,5.2vw,84px)] leading-[1.02]">
+        <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">KLST &middot; LOST REQUESTS DESK &middot; SINCE 30.11.1975</p>
+        <h1 id="gate-title" className="f-display sig-glitch text-[clamp(30px,4vw,64px)] leading-[1.02]">
           nothing is broadcasting here
         </h1>
 
@@ -87,11 +87,11 @@ export function Gate() {
         <p className="sr-only">You asked for {path || 'this address'}.</p>
         {reduced && <p className="text-xl text-ink">{path}</p>}
 
-        <p className="max-w-2xl text-[22px] leading-9 text-lettering">
+        <p className="max-w-2xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering">
           This page doesn&rsquo;t exist. Requests that go nowhere end up here, at KLST, a radio station that went silent at 17:17 on
           30 November 1975. Yours arrived at <span className="text-amber">{arrived || 'just now'}</span>.
         </p>
-        <p className="max-w-2xl text-[22px] leading-9 text-lettering-muted">
+        <p className="max-w-2xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">
           That night a boy asked for a page nobody had built, and never came back. The night operator took the station&rsquo;s radio
           apart so it couldn&rsquo;t take anyone else. Six pieces are hidden here. Rebuild it and it will bring you home.
         </p>
@@ -106,7 +106,7 @@ export function Gate() {
       <div className="relative z-10 flex flex-col items-center gap-6 lg:items-end">
         <WatcherCam size={260} />
         <div className="w-full max-w-[720px] overflow-hidden border border-hairline bg-cabinet/70 p-4 backdrop-blur-sm">
-          <div className="mb-3 flex justify-between text-[20px] tracking-[0.18em] text-lettering-muted">
+          <div className="mb-3 flex justify-between text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-lettering-muted">
             <span>LOST REQUESTS</span><span className="text-ink"><span className="blink-rec">&#9679;</span> LIVE</span>
           </div>
           <div className="flex flex-col gap-1.5 overflow-hidden">
@@ -115,7 +115,7 @@ export function Gate() {
               <SplitFlapText text={yours} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-? " tileColor="#2a1215" textColor="#ff5c61" fontSize={19} padTo={COLS} gap={2} tileRadius={1} align="left" loop={false} />
             </div>
           </div>
-          <p className="mt-3 text-[20px] tracking-[0.2em] text-lettering-muted">Watch the board. One line is not a request.</p>
+          <p className="mt-3 text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-lettering-muted">Watch the board. One line is not a request.</p>
         </div>
       </div>
     </section>

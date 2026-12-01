@@ -143,9 +143,9 @@ export function Corridor() {
       </div>
       <div className="absolute inset-0">{eyes.map((e, i) => <WallEyes key={i} {...e} magic={i === magicIdx} />)}</div>
       <div className="pointer-events-none relative z-10 flex h-[100dvh] flex-col items-center justify-end gap-5 px-6 pb-32 text-center">
-        <p className="text-[20px] tracking-[0.2em] text-amber">IV &middot; THE CORRIDOR</p>
-        <h2 id="corridor-title" className="f-display text-[clamp(40px,6vw,84px)] leading-tight">the walls are listening</h2>
-        <p className="max-w-2xl text-[22px] leading-9 text-lettering-muted">Every eye in the wall blinks. Except one. When you find it, don&rsquo;t let go.</p>
+        <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">IV &middot; THE CORRIDOR</p>
+        <h2 id="corridor-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">the walls are listening</h2>
+        <p className="max-w-2xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">Every eye in the wall blinks. Except one. When you find it, don&rsquo;t let go.</p>
       </div>
     </section>
   );

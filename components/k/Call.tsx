@@ -94,12 +94,12 @@ function CallOverlay() {
             </figure>
 
             <div className="flex min-h-0 flex-col justify-center gap-5 self-stretch overflow-hidden">
-              <p className="text-[20px] tracking-[0.2em] text-ink"><span className="blink-rec">&#9679;</span> {phase === 'ringing' ? 'INCOMING CALL' : phase === 'talking' ? 'CONNECTED' : 'LINE CLOSED'} &middot; KLST &middot; 30.11.1975</p>
-              <h2 className={`f-display leading-none ${phase === 'ringing' ? 'text-[clamp(44px,6vw,96px)]' : 'text-[clamp(32px,3.6vw,56px)]'} ${phase === 'ringing' && !reduced ? 'shake' : ''}`}>{phase === 'ringing' ? 'the station is calling' : 'the night operator'}</h2>
+              <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-ink"><span className="blink-rec">&#9679;</span> {phase === 'ringing' ? 'INCOMING CALL' : phase === 'talking' ? 'CONNECTED' : 'LINE CLOSED'} &middot; KLST &middot; 30.11.1975</p>
+              <h2 className={`f-display leading-none ${phase === 'ringing' ? 'text-[clamp(34px,4.6vw,76px)]' : 'text-[clamp(26px,3vw,46px)]'} ${phase === 'ringing' && !reduced ? 'shake' : ''}`}>{phase === 'ringing' ? 'the station is calling' : 'the night operator'}</h2>
 
               {phase === 'ringing' && (
                 <div className="flex flex-col gap-6">
-                  <p className="text-[22px] text-lettering-muted">It has been calling since 1975.</p>
+                  <p className="text-[length:calc(22px*var(--ks))] text-lettering-muted">It has been calling since 1975.</p>
                   <SlideCommit label="slide to answer" doneLabel="connected" onConfirm={() => new Promise((r) => setTimeout(r, 300))} onDone={answer} trackColor="#1f1317" handleColor="#9dff7a" successColor="#9dff7a" width={420} height={72} radius={4} />
                   <div className="flex gap-5">
                     <button onClick={answer} className="key key-go">Answer</button>
@@ -111,11 +111,11 @@ function CallOverlay() {
               {phase !== 'ringing' && (
                 <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto border border-hairline bg-cabinet/60 p-6 text-left" aria-live="polite">
                   {log.map((l, i) => (
-                    <p key={i} className={`text-[22px] leading-9 ${l.who === 'you' ? 'self-end text-amber' : 'text-lettering'}`}>
+                    <p key={i} className={`text-[length:calc(22px*var(--ks))] leading-9 ${l.who === 'you' ? 'self-end text-amber' : 'text-lettering'}`}>
                       {l.who === 'you' ? `— ${l.text}` : l.text.includes(path) ? <>You asked for <span className="text-ink">{path}</span>.</> : <BlurIn text={l.text} />}
                     </p>
                   ))}
-                  {speaking && <span className="text-[22px] text-static">&middot; &middot; &middot;</span>}
+                  {speaking && <span className="text-[length:calc(22px*var(--ks))] text-static">&middot; &middot; &middot;</span>}
                   {node && SCRIPT[node].choices && (
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-2 flex flex-wrap gap-4">
                       {SCRIPT[node].choices!.map((c) => <button key={c.label} onClick={() => choose(c.label, c.next)} className="key key-sm">{c.label}</button>)}
@@ -129,7 +129,7 @@ function CallOverlay() {
                 {showValve && !hasValve && (
                   <motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 2 }} className="flex items-center gap-4">
                     <HiddenItem id="valve" className="hint-pulse h-24 w-24 rounded-full" label="A warm valve by the phone. Pick it up." />
-                    <span className="text-[22px] text-amber">by the phone, still warm</span>
+                    <span className="text-[length:calc(22px*var(--ks))] text-amber">by the phone, still warm</span>
                   </motion.div>
                 )}
                 {phase === 'talking' && <button onClick={() => { audio.play('hangup', 0.8); close(); }} className="key key-sm">Hang up</button>}
@@ -159,9 +159,9 @@ export function Call() {
   }, []);
   return (
     <section ref={ref} id="call" aria-labelledby="call-title" className="relative flex min-h-[80dvh] flex-col items-center justify-center gap-8 px-6 text-center">
-      <p className="text-[20px] tracking-[0.2em] text-amber">II &middot; THE CALL</p>
-      <h2 id="call-title" className="f-display text-[clamp(40px,6vw,84px)] leading-tight">{called ? 'the line is quiet' : 'the line is ringing'}</h2>
-      <p className="max-w-xl text-[22px] text-lettering-muted">{called ? (hasValve ? 'He said to bring the boy home.' : 'You left something warm by the phone.') : 'Someone is waiting on the other end.'}</p>
+      <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">II &middot; THE CALL</p>
+      <h2 id="call-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">{called ? 'the line is quiet' : 'the line is ringing'}</h2>
+      <p className="max-w-xl text-[length:calc(22px*var(--ks))] text-lettering-muted">{called ? (hasValve ? 'He said to bring the boy home.' : 'You left something warm by the phone.') : 'Someone is waiting on the other end.'}</p>
       <button onClick={() => setGame({ calling: true })} className="key">{called ? 'Call back' : 'Pick up'}</button>
       <CallOverlay />
     </section>

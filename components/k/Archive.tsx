@@ -73,14 +73,14 @@ function Studio() {
           </svg>
         </div>
         <div className="flex flex-col gap-6">
-          <p className="text-[22px] leading-9 text-lettering-muted">Some messages only play in reverse.</p>
+          <p className="text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">Some messages only play in reverse.</p>
           <button onPointerDown={() => spin(-140)} className="key key-sm self-start" aria-label="Scratch the record backwards">&#9664;&#9664; Scratch back</button>
           <div className="flex min-h-[200px] flex-col gap-3" aria-live="polite">
             {LINES.slice(0, shown).map((l) => (
-              <motion.p key={l} initial={{ opacity: 0, filter: 'blur(8px)', scaleX: -1 }} animate={{ opacity: 1, filter: 'blur(0px)', scaleX: 1 }} transition={{ duration: 1.2 }} className="text-[26px] leading-10 text-lettering">{l}</motion.p>
+              <motion.p key={l} initial={{ opacity: 0, filter: 'blur(8px)', scaleX: -1 }} animate={{ opacity: 1, filter: 'blur(0px)', scaleX: 1 }} transition={{ duration: 1.2 }} className="text-[length:calc(26px*var(--ks))] leading-10 text-lettering">{l}</motion.p>
             ))}
           </div>
-          {lifted && <p className="text-[22px] text-phosphor">Something was under the record.</p>}
+          {lifted && <p className="text-[length:calc(22px*var(--ks))] text-phosphor">Something was under the record.</p>}
         </div>
       </div>
     </div>
@@ -114,18 +114,18 @@ function NightLog({ onLead }: { onLead: () => void }) {
       <div className="absolute inset-0 opacity-40">{!reduced && <FaultyTerminal tint="#e3a857" scale={1.6} digitSize={1.4} timeScale={0.4} scanlineIntensity={0.6} glitchAmount={1} flickerAmount={1} curvature={0.15} brightness={0.45} mouseReact mouseStrength={0.3} pageLoadAnimation dpr={1} />}</div>
       <div className="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col justify-start gap-6 px-8 pt-2">
         <form onSubmit={submit} className="border border-amber/40 bg-[#f1e6d6] p-6 text-[#1a1013] shadow-[0_30px_60px_rgba(0,0,0,.6)]">
-          <label htmlFor="logq" className="block text-[20px] tracking-[0.18em] text-[#6e5c61]">KLST NIGHT LOG &middot; SEARCH</label>
+          <label htmlFor="logq" className="block text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-[#6e5c61]">KLST NIGHT LOG &middot; SEARCH</label>
           <div className="mt-3 flex items-center gap-4">
-            <span className="text-[28px]">&gt;</span>
-            <input id="logq" ref={input} value={q} onChange={(e) => { setQ(e.target.value); audio.play('typewriter', 0.25, 1.2 + Math.random() * 0.3); }} autoComplete="off" spellCheck={false} placeholder="what do you know about that night?" className="w-full bg-transparent text-[28px] outline-none placeholder:text-[#a99a8c]" />
+            <span className="text-[length:calc(28px*var(--ks))]">&gt;</span>
+            <input id="logq" ref={input} value={q} onChange={(e) => { setQ(e.target.value); audio.play('typewriter', 0.25, 1.2 + Math.random() * 0.3); }} autoComplete="off" spellCheck={false} placeholder="what do you know about that night?" className="w-full bg-transparent text-[length:calc(28px*var(--ks))] outline-none placeholder:text-[#a99a8c]" />
             <button type="submit" className="key key-sm">Search</button>
           </div>
         </form>
         <div aria-live="polite" className="flex min-h-[280px] flex-col gap-3">
-          {result === 'miss' && <p className="text-[24px] text-ink">No entries. The log only remembers one night.</p>}
+          {result === 'miss' && <p className="text-[length:calc(24px*var(--ks))] text-ink">No entries. The log only remembers one night.</p>}
           {result === 'hit' && ENTRIES.slice(0, n).map(([d, t]) => (
-            <motion.p key={d} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="border-l-2 border-amber/60 bg-cabinet/80 py-1.5 pl-5 text-[21px] leading-8">
-              <span className="block text-[18px] text-amber">{d}</span>{t}
+            <motion.p key={d} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="border-l-2 border-amber/60 bg-cabinet/80 py-1.5 pl-5 text-[length:calc(21px*var(--ks))] leading-8">
+              <span className="block text-[length:calc(18px*var(--ks))] text-amber">{d}</span>{t}
             </motion.p>
           ))}
           {result === 'hit' && n >= ENTRIES.length && (
@@ -246,16 +246,16 @@ function Camera() {
       <div className="flex w-full max-w-6xl flex-col gap-5">
         <div className="relative overflow-hidden rounded-[18px] border-[10px] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
           <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video max-h-[62vh] w-full touch-none grayscale pointer-fine:cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
-          <div className="pointer-events-none absolute left-5 top-4 text-[20px] tracking-[0.15em] text-lettering"><span className="blink-rec text-ink">&#9679;</span> REC &middot; CAM 4 &middot; CORRIDOR B</div>
-          <div className="pointer-events-none absolute right-5 top-4 text-[20px] tracking-[0.15em] text-amber">30.11.1975 &middot; {stamp(t)}</div>
+          <div className="pointer-events-none absolute left-5 top-4 text-[length:calc(20px*var(--ks))] tracking-[0.15em] text-lettering"><span className="blink-rec text-ink">&#9679;</span> REC &middot; CAM 4 &middot; CORRIDOR B</div>
+          <div className="pointer-events-none absolute right-5 top-4 text-[length:calc(20px*var(--ks))] tracking-[0.15em] text-amber">30.11.1975 &middot; {stamp(t)}</div>
           {pt && <canvas ref={lens} width={220} height={220} className="pointer-events-none absolute aspect-square w-[min(220px,32vw)] rounded-full border-2 border-lettering/70 grayscale shadow-[0_0_30px_rgba(0,0,0,.8)]" style={{ left: (pt.x / W) * 100 + '%', top: (pt.y / H) * 100 + '%', transform: 'translate(-50%,-50%)' }} />}
         </div>
         <div className="flex items-center gap-5">
           <button onClick={() => setPlaying((p) => !p)} className="key key-sm w-40">{playing ? 'Pause' : 'Play'}</button>
           <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); scrub(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape" className="h-2 flex-1 accent-[#ff5c61]" />
-          <span className="w-40 text-right text-[20px] text-amber">{stamp(t)}</span>
+          <span className="w-40 text-right text-[length:calc(20px*var(--ks))] text-amber">{stamp(t)}</span>
         </div>
-        <div aria-live="polite" className="min-h-[90px] text-[24px] leading-10">
+        <div aria-live="polite" className="min-h-[90px] text-[length:calc(24px*var(--ks))] leading-10">
           {seen === 'boy' && <p>A boy, maybe twelve, looking straight into the camera. <span className="text-amber">He stood there, perfectly still, until the tape ran out.</span></p>}
           {seen === 'op' && <p className="text-ink">The night operator, at the end of the corridor. He is walking toward the boy.</p>}
           {!seen && <p className="text-lettering-muted">The tape runs ten minutes. Look closely.</p>}
@@ -303,7 +303,7 @@ function Missing() {
         <div className="relative mx-auto aspect-[3/4] w-[min(440px,80vw)] shadow-[0_30px_80px_rgba(0,0,0,.7)]">
           {items && <MorphSlider items={items} autoplay autoplayDelay={4200} loop showControls={false} showIndicators={false} showCaptions={false} intensity={0.8} radius={0} />}
         </div>
-        <div className="flex flex-col gap-6 text-[24px] leading-10">
+        <div className="flex flex-col gap-6 text-[length:calc(24px*var(--ks))] leading-10">
           <p className="text-lettering-muted">Every year someone puts up a new poster on the station door.</p>
           <p>This year, the face is gone. The name is <span className="text-ink">yours</span>.</p>
           <p className="text-amber">He waited, perfectly still, for someone to find him.</p>
@@ -348,7 +348,7 @@ function Still() {
           </svg>
         )}
         {formed && !has && <HiddenItem id="crystal" className="hint-pulse h-32 w-32 rounded-full" label="A quartz crystal formed in the dark. Pick it up." />}
-        <p className={`text-[24px] ${caught ? 'text-ink' : 'text-lettering-muted'}`} aria-live="polite">
+        <p className={`text-[length:calc(24px*var(--ks))] ${caught ? 'text-ink' : 'text-lettering-muted'}`} aria-live="polite">
           {caught ? 'It saw you move.' : formed ? (has ? 'It is still broadcasting. It always will be.' : 'Something formed in the dark.') : 'Something only forms if you are completely still.'}
         </p>
       </div>
@@ -382,8 +382,8 @@ function RoomOverlay() {
           <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-6 px-8 pt-6">
             <div>
               <span className="f-display text-5xl text-amber">{open}</span>
-              <span className="ml-5 text-[24px] tracking-[0.15em]">{ROOM_INFO[open].title.toUpperCase()}</span>
-              <p className="mt-1 text-[20px] text-lettering-muted">{ROOM_INFO[open].line}</p>
+              <span className="ml-5 text-[length:calc(24px*var(--ks))] tracking-[0.15em]">{ROOM_INFO[open].title.toUpperCase()}</span>
+              <p className="mt-1 text-[length:calc(20px*var(--ks))] text-lettering-muted">{ROOM_INFO[open].line}</p>
             </div>
             <button autoFocus onClick={close} className="key key-sm">Leave the room</button>
           </div>
@@ -406,9 +406,9 @@ export function Archive() {
     <section ref={ref} id="archive" aria-labelledby="archive-title" className="relative px-6 py-32 sm:px-10 lg:px-[6vw]">
       <div className="mx-auto flex max-w-7xl flex-col gap-14">
         <header className="flex flex-col gap-5">
-          <p className="text-[20px] tracking-[0.2em] text-amber">III &middot; THE ARCHIVE</p>
-          <h2 id="archive-title" className="f-display text-[clamp(40px,6vw,84px)] leading-tight">the search for him</h2>
-          <p className="max-w-2xl text-[22px] leading-9 text-lettering-muted">Five years of looking for the boy. Every photograph is a door. {visited.length}/5 entered.</p>
+          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">III &middot; THE ARCHIVE</p>
+          <h2 id="archive-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">the search for him</h2>
+          <p className="max-w-2xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">Five years of looking for the boy. Every photograph is a door. {visited.length}/5 entered.</p>
         </header>
         <ul className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
           {ROOMS.map((y, i) => (
@@ -422,7 +422,7 @@ export function Archive() {
                   <span className="key key-sm pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 transition group-hover:opacity-100">{visited.includes(y) ? 'Return' : 'Enter'}</span>
                 </div>
                 <span className="f-display text-3xl text-amber">{y}</span>
-                <span className="text-[22px] text-lettering">{ROOM_INFO[y].title}</span>
+                <span className="text-[length:calc(22px*var(--ks))] text-lettering">{ROOM_INFO[y].title}</span>
               </button>
             </li>
           ))}

@@ -27,7 +27,7 @@ function Clock() {
   }, []);
   const p = (n: number) => String(n).padStart(2, '0');
   return (
-    <span className="text-[20px] tracking-[0.12em] text-amber" aria-label="Station clock, counting toward the 17:17 sign-off">
+    <span className="text-[length:calc(20px*var(--ks))] tracking-[0.12em] text-amber" aria-label="Station clock, counting toward the 17:17 sign-off">
       {s === null ? '--:--:--' : `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`}
       <span className="text-lettering-muted"> / 17:17</span>
     </span>
@@ -58,9 +58,9 @@ export function PowerSwitch({ big = false }: { big?: boolean }) {
         <span className={`absolute left-1/2 w-[62%] -translate-x-1/2 rounded-[2px] transition-all duration-200 ${big ? 'h-7' : 'h-5'} ${on ? 'top-1 bg-phosphor shadow-[0_0_14px_#9dff7a]' : 'bottom-1 bg-lettering'}`} />
       </span>
       <span className="flex flex-col gap-1">
-        <span className={`tracking-[0.2em] ${big ? 'text-[22px]' : 'text-[18px]'} ${on ? 'text-phosphor' : 'text-lettering'}`}>POWER {on ? 'ON' : 'OFF'}</span>
-        {big && !on && <span className="text-[19px] text-amber">Turn on for the full transmission. Headphones help.</span>}
-        {big && on && <span className="text-[19px] text-lettering-muted">The station is listening.</span>}
+        <span className={`tracking-[0.2em] ${big ? 'text-[length:calc(22px*var(--ks))]' : 'text-[length:calc(18px*var(--ks))]'} ${on ? 'text-phosphor' : 'text-lettering'}`}>POWER {on ? 'ON' : 'OFF'}</span>
+        {big && !on && <span className="text-[length:calc(19px*var(--ks))] text-amber">Turn on for the full transmission. Headphones help.</span>}
+        {big && on && <span className="text-[length:calc(19px*var(--ks))] text-lettering-muted">The station is listening.</span>}
       </span>
     </button>
   );
@@ -84,7 +84,7 @@ function Mixer() {
           <motion.div id="klst-mixer" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.25 }} className="absolute bottom-full left-0 mb-3 flex w-[min(320px,calc(100vw-32px))] flex-col gap-4 border border-hairline bg-cabinet/95 p-5 backdrop-blur">
             {faders.map(([k, label]) => (
               <label key={k} className="flex flex-col gap-2">
-                <span className="flex justify-between text-[16px] tracking-[0.18em] text-lettering-muted">{label}<span className="text-amber">{Math.round(mix[k] * 100)}</span></span>
+                <span className="flex justify-between text-[length:calc(16px*var(--ks))] tracking-[0.18em] text-lettering-muted">{label}<span className="text-amber">{Math.round(mix[k] * 100)}</span></span>
                 <input type="range" min={0} max={100} value={Math.round(mix[k] * 100)} onChange={(e) => set({ [k]: Number(e.target.value) / 100 })} disabled={mix.muted} className="h-2 w-full accent-[#9dff7a] disabled:opacity-40" />
               </label>
             ))}
@@ -101,9 +101,9 @@ function Objective() {
   const o = objective(st);
   return (
     <button onClick={() => goTo(o.target)} className="pointer-events-auto group flex items-center gap-4 border border-hairline bg-cabinet/85 px-4 py-2 backdrop-blur-sm hover:border-phosphor/60" aria-label={`Next: ${o.text}. Go there.`}>
-      <span className="text-[18px] tracking-[0.18em] text-lettering-muted">NEXT</span>
+      <span className="text-[length:calc(18px*var(--ks))] tracking-[0.18em] text-lettering-muted">NEXT</span>
       <SplitFlapText text={o.text} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ " tileColor="#1a1013" textColor="#9dff7a" fontSize={18} padTo={24} gap={2} tileRadius={1} align="left" loop={false} />
-      <span className="text-[20px] text-phosphor transition group-hover:translate-y-1">&darr;</span>
+      <span className="text-[length:calc(20px*var(--ks))] text-phosphor transition group-hover:translate-y-1">&darr;</span>
     </button>
   );
 }
@@ -135,13 +135,13 @@ function Notes() {
     <AnimatePresence>
       {notes && (
         <motion.aside initial={{ opacity: 0, y: 20, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: 10, filter: 'blur(6px)' }} transition={{ duration: 0.5 }} aria-label="The operator's notes" className="pointer-events-auto fixed bottom-28 left-1/2 z-[60] w-[min(760px,calc(100vw-32px))] -translate-x-1/2 border border-hairline bg-cabinet/95 p-8 backdrop-blur">
-          <p className="text-[20px] tracking-[0.18em] text-amber">THE OPERATOR&rsquo;S NOTES &middot; 30.11.1975</p>
-          <p className="mt-4 text-[21px] leading-9 text-lettering-muted">A boy is lost between the pages. I took the radio apart so it could not take anyone else. Six pieces. Put them back together, and it will bring you home. Bring him too.</p>
+          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-amber">THE OPERATOR&rsquo;S NOTES &middot; 30.11.1975</p>
+          <p className="mt-4 text-[length:calc(21px*var(--ks))] leading-9 text-lettering-muted">A boy is lost between the pages. I took the radio apart so it could not take anyone else. Six pieces. Put them back together, and it will bring you home. Bring him too.</p>
           <ol className="mt-6 flex flex-col gap-4">
             {ITEM_ORDER.map((id, i) => {
               const has = found.includes(id);
               return (
-                <li key={id} className={`grid grid-cols-[36px_1fr] gap-2 text-[21px] leading-8 ${has ? 'text-lettering-muted line-through decoration-hairline' : 'text-lettering'}`}>
+                <li key={id} className={`grid grid-cols-[36px_1fr] gap-2 text-[length:calc(21px*var(--ks))] leading-8 ${has ? 'text-lettering-muted line-through decoration-hairline' : 'text-lettering'}`}>
                   <span className="text-amber">{i + 1}.</span>
                   <span><span className="text-lettering-muted">{ITEMS[id].where}.</span> {ITEMS[id].riddle}</span>
                 </li>
@@ -178,7 +178,7 @@ function Discovery() {
       {id && (
         <motion.div role="dialog" aria-modal="true" aria-label={`Found: ${ITEMS[id].name}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: 'blur(10px)' }} transition={{ duration: 0.6 }} className="fixed inset-0 z-[65] grid place-items-center bg-cabinet/90 px-4 backdrop-blur-md backdrop-grayscale">
           <div className="flex flex-col items-center gap-7 text-center">
-            <p className="text-[20px] tracking-[0.22em] text-amber">PART {st.found.length} OF 6 RECOVERED</p>
+            <p className="text-[length:calc(20px*var(--ks))] tracking-[0.22em] text-amber">PART {st.found.length} OF 6 RECOVERED</p>
             <div className="relative h-[min(340px,60vw)] w-[min(340px,60vw)]">
               {reduced ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -188,12 +188,12 @@ function Discovery() {
               )}
             </div>
             <div className="min-h-[56px]"><SplitFlapText text={ITEMS[id].name.toUpperCase()} charset="alpha" tileColor="#1f1317" textColor="#f1e6d6" fontSize={34} padTo={14} loop={false} /></div>
-            {ITEMS[id].engraved && <p className="text-[22px] text-lettering-muted">Engraved on it: <span className="f-display text-4xl text-amber">{ITEMS[id].engraved}</span></p>}
+            {ITEMS[id].engraved && <p className="text-[length:calc(22px*var(--ks))] text-lettering-muted">Engraved on it: <span className="f-display text-4xl text-amber">{ITEMS[id].engraved}</span></p>}
             <div className="flex flex-wrap justify-center gap-5 pt-2">
               <button ref={btn} onClick={follow} className="key key-go">Follow the signal &darr;</button>
               <button onClick={() => setGame({ discovery: null })} className="key key-sm">Stay here</button>
             </div>
-            <p className="text-[19px] text-lettering-muted">Next: {next.text.toLowerCase()}</p>
+            <p className="text-[length:calc(19px*var(--ks))] text-lettering-muted">Next: {next.text.toLowerCase()}</p>
           </div>
         </motion.div>
       )}
@@ -216,9 +216,9 @@ function Whisper() {
     <AnimatePresence>
       {show && next && !st.discovery && !st.openRoom && (
         <motion.div initial={{ opacity: 0, x: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} className="pointer-events-auto fixed right-6 top-24 z-[58] max-w-[440px] border-l-2 border-ink bg-cabinet/90 p-5 backdrop-blur" role="status">
-          <p className="text-[18px] tracking-[0.18em] text-ink">THE OPERATOR WHISPERS</p>
-          <p className="mt-2 text-[22px] leading-9 text-lettering">&ldquo;{ITEMS[next].riddle}&rdquo;</p>
-          <button onClick={() => setShow(false)} className="mt-2 text-[18px] text-lettering-muted underline underline-offset-4">dismiss</button>
+          <p className="text-[length:calc(18px*var(--ks))] tracking-[0.18em] text-ink">THE OPERATOR WHISPERS</p>
+          <p className="mt-2 text-[length:calc(22px*var(--ks))] leading-9 text-lettering">&ldquo;{ITEMS[next].riddle}&rdquo;</p>
+          <button onClick={() => setShow(false)} className="mt-2 text-[length:calc(18px*var(--ks))] text-lettering-muted underline underline-offset-4">dismiss</button>
         </motion.div>
       )}
     </AnimatePresence>
@@ -253,7 +253,7 @@ export function Chrome() {
       <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-3 px-6 pb-4 sm:px-10">
         <div className="pointer-events-auto flex items-end gap-4"><PowerSwitch /><Mixer /></div>
         <Satchel />
-        <a href="#exit" className="pointer-events-auto inline-flex min-h-12 items-center text-[18px] tracking-[0.18em] text-lettering-muted hover:text-lettering">SKIP &darr;</a>
+        <a href="#exit" className="pointer-events-auto inline-flex min-h-12 items-center text-[length:calc(18px*var(--ks))] tracking-[0.18em] text-lettering-muted hover:text-lettering">SKIP &darr;</a>
       </footer>
       <Notes />
       <Discovery />
