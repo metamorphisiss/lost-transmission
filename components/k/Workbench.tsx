@@ -54,7 +54,7 @@ function Radio({ installed, target, onSlot, freq }: { installed: ItemId[]; targe
             {has ? (
               <motion.img initial={{ scale: 1.6, opacity: 0, filter: 'blur(10px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={{ type: 'spring', stiffness: 200, damping: 14 }} src={itemSrc(id)} alt="" className="h-full w-full" />
             ) : (
-              <span className="text-[length:calc(9px*var(--ks))] tracking-[0.2em] text-lettering-muted/70">{ITEMS[id].engraved || 'EYE'}</span>
+              <span className="text-[length:calc(9*var(--u))] tracking-[0.2em] text-lettering-muted/70">{ITEMS[id].engraved || 'EYE'}</span>
             )}
           </button>
         );
@@ -125,9 +125,9 @@ export function Workbench() {
     <section ref={ref} id="workbench" aria-labelledby="workbench-title" className="relative px-4 py-28 sm:px-8 lg:px-[6vw]">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
         <header className="flex flex-col gap-4">
-          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">V &middot; THE WORKBENCH</p>
+          <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-amber">V &middot; THE WORKBENCH</p>
           <h2 id="workbench-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">put it back together</h2>
-          <p className="max-w-xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">
+          <p className="max-w-xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">
             Every part has a socket. Drag it there, or choose a part and then its place. {installed.length}/6 installed. Read what is engraved on them.
           </p>
         </header>
@@ -142,11 +142,11 @@ export function Workbench() {
             }}
           >
             <Radio installed={installed} target={picked} onSlot={(id) => (picked === id ? install(id) : picked ? (audio.play('glitch', 0.3), setLifeLine('That part does not go there.')) : null)} freq={freq} />
-            <p className="mt-4 min-h-6 text-center text-[length:calc(21px*var(--ks))] text-phosphor" aria-live="polite">{lifeLine}</p>
+            <p className="mt-4 min-h-6 text-center text-[length:calc(21*var(--u))] text-phosphor" aria-live="polite">{lifeLine}</p>
           </div>
 
           <div className="flex flex-col gap-3" aria-label="Your satchel">
-            <p className="text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-lettering-muted">YOUR SATCHEL</p>
+            <p className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">YOUR SATCHEL</p>
             {ITEM_ORDER.map((id) => {
               const has = found.includes(id);
               const done = installed.includes(id);
@@ -158,23 +158,23 @@ export function Workbench() {
                   onClick={() => has && !done && (setPicked(id), audio.play('click', 0.4))}
                   disabled={!has || done}
                   aria-pressed={picked === id}
-                  className={`flex min-h-16 items-center gap-4 border px-4 text-left text-[length:calc(21px*var(--ks))] ${picked === id ? 'border-phosphor text-phosphor' : 'border-hairline'} ${!has ? 'opacity-30' : done ? 'opacity-50' : 'hover:border-lettering'}`}
+                  className={`flex min-h-16 items-center gap-4 border px-4 text-left text-[length:calc(21*var(--u))] ${picked === id ? 'border-phosphor text-phosphor' : 'border-hairline'} ${!has ? 'opacity-30' : done ? 'opacity-50' : 'hover:border-lettering'}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={itemSrc(id)} alt="" className={`h-11 w-11 object-contain ${has ? '' : 'brightness-0 invert-[.3]'}`} />
                   <span className="flex-1">{has ? ITEMS[id].name : 'Not found'}</span>
                   {has && ITEMS[id].engraved && <span className="f-display text-amber">{ITEMS[id].engraved}</span>}
-                  {done && <span className="text-[length:calc(18px*var(--ks))] text-phosphor">IN</span>}
+                  {done && <span className="text-[length:calc(18*var(--u))] text-phosphor">IN</span>}
                 </button>
               );
             })}
-            {!found.length && <p className="text-[length:calc(20px*var(--ks))] text-lettering-muted">Empty. The parts are hidden in the scenes above. The notes can help.</p>}
+            {!found.length && <p className="text-[length:calc(20*var(--u))] text-lettering-muted">Empty. The parts are hidden in the scenes above. The notes can help.</p>}
           </div>
         </div>
 
         {/* Stage 3: use it */}
         <div id="exit" className="flex flex-col items-center gap-8 border-t border-hairline pt-14 text-center">
-          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">VI &middot; TUNE HOME</p>
+          <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-amber">VI &middot; TUNE HOME</p>
           <div className="flex gap-2" aria-label="The engraved frequency">
             {digits.map((d, i) => {
               const lit = engraved[i] && installed.includes(engraved[i]);
@@ -187,12 +187,12 @@ export function Workbench() {
               <p className="f-display mt-4 text-6xl text-ink">{freq.toFixed(2)}</p>
             </div>
           ) : (
-            <p className="max-w-md text-[length:calc(21px*var(--ks))] text-lettering-muted">The dial won&rsquo;t turn without its knob.</p>
+            <p className="max-w-md text-[length:calc(21*var(--u))] text-lettering-muted">The dial won&rsquo;t turn without its knob.</p>
           )}
 
           <div className="min-h-[120px] max-w-2xl" aria-live="polite">
             {broadcast >= 0 && FRAGMENTS.slice(0, broadcast + 1).map((fr, i) => (
-              <motion.p key={i} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: i === broadcast ? 1 : 0.45, filter: 'blur(0px)' }} transition={{ duration: 1 }} className="text-[length:calc(22px*var(--ks))] leading-9">
+              <motion.p key={i} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: i === broadcast ? 1 : 0.45, filter: 'blur(0px)' }} transition={{ duration: 1 }} className="text-[length:calc(22*var(--u))] leading-9">
                 <span className="text-amber">{fr.time} </span>{fr.line}
               </motion.p>
             ))}
@@ -204,24 +204,24 @@ export function Workbench() {
                 {near && (
                   <TearTicket torn={torn} onTear={leave} width={780} height={300} stubSize={210} radius={2} background="#1f1317" color="#f1e6d6" stubBackground="#12090c" border borderColor="#3d2c31" tilt={!reduced} ariaLabel="One-way ticket home. Drag the stub to tear it."
                     stub={
-                      <div className="flex h-full flex-col justify-between p-4 text-[length:calc(20px*var(--ks))] uppercase tracking-[0.15em]">
+                      <div className="flex h-full flex-col justify-between p-4 text-[length:calc(20*var(--u))] uppercase tracking-[0.15em]">
                         <span className="text-amber">No. 404</span>
                         <span className="text-lettering-muted">Did you mean</span>
                         <a href={guess} className="text-phosphor underline underline-offset-4">{guess === '/' ? 'home' : guess}</a>
                       </div>
                     }>
                     <div className="flex h-full flex-col justify-between p-6 text-left">
-                      <span className="text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-lettering-muted">KLST &middot; ONE WAY</span>
+                      <span className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">KLST &middot; ONE WAY</span>
                       <SplitFlapText text={printed ? 'HOME 17.17' : 'DEFAULT ROUTE HOME'} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. " tileColor="#12090c" textColor={printed ? '#9dff7a' : '#f1e6d6'} fontSize={32} padTo={18} gap={2} align="left" loop={false} />
-                      <span className="text-[length:calc(20px*var(--ks))] text-lettering-muted">Departs <span className="text-amber">17:17</span> &middot; for him, and everyone after</span>
+                      <span className="text-[length:calc(20*var(--u))] text-lettering-muted">Departs <span className="text-amber">17:17</span> &middot; for him, and everyone after</span>
                     </div>
                   </TearTicket>
                 )}
                 <div className="flex flex-wrap justify-center gap-4">
                   <button onClick={leave} className="key key-go">Tear ticket &middot; Go home</button>
-                  <a href={guess} className="inline-flex min-h-12 items-center px-4 text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-lettering-muted underline underline-offset-4 hover:text-lettering">{guess === '/' ? 'RETURN HOME' : `GO TO ${guess.toUpperCase()}`}</a>
+                  <a href={guess} className="inline-flex min-h-12 items-center px-4 text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted underline underline-offset-4 hover:text-lettering">{guess === '/' ? 'RETURN HOME' : `GO TO ${guess.toUpperCase()}`}</a>
                 </div>
-                {!complete && <p className="max-w-md text-[length:calc(20px*var(--ks))] text-lettering-muted">Without all six parts the ticket only knows the default route. It still gets you home.</p>}
+                {!complete && <p className="max-w-md text-[length:calc(20*var(--u))] text-lettering-muted">Without all six parts the ticket only knows the default route. It still gets you home.</p>}
               </motion.div>
             )}
           </AnimatePresence>

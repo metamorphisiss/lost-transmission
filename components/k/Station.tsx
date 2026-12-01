@@ -37,7 +37,7 @@ function Loop() {
   }, []);
   return (
     <div ref={ref} className="flex h-[70vh] items-end justify-center pb-20">
-      <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-static">THE HOUR WILL REPEAT</p>
+      <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-static">THE HOUR WILL REPEAT</p>
       <div aria-hidden className={`pointer-events-none fixed inset-0 z-[75] bg-black transition-opacity duration-[1400ms] ${fade ? 'opacity-100' : 'opacity-0'}`} />
     </div>
   );

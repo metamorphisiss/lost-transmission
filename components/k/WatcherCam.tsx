@@ -36,7 +36,7 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
   useEffect(() => {
     if (reduced) return;
     let tx = 0, ty = 0, x = 0, y = 0, jx = 0, jy = 0, raf = 0, lastMove = 0, staredFrom = 0, near = false;
-    let dil = 9, tdil = 9, sway = 0, tsway = 0;
+    let dil = 6, tdil = 6, sway = 0, tsway = 0;
     const move = (e: PointerEvent) => {
       const r = ref.current?.getBoundingClientRect();
       if (!r) return;
@@ -45,10 +45,10 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
       const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
       const a = Math.atan2(e.clientY - cy, e.clientX - cx);
       const d = Math.min(1, dist / 500);
-      tx = Math.cos(a) * 26 * d;
-      ty = Math.sin(a) * 14 * d;
+      tx = Math.cos(a) * 60 * d;
+      ty = Math.sin(a) * 26 * d;
       tsway = Math.max(-8, Math.min(8, (e.clientX - cx) / 60)); // the whole dome swivels a little
-      tdil = 6 + Math.max(0, 1 - dist / 600) * 9; // closer = wider pupil
+      tdil = 4.5 + Math.max(0, 1 - dist / 600) * 7; // closer = wider pupil
       near = dist < r.width * 0.4;
     };
     const tick = (now: number) => {
@@ -57,7 +57,7 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
         near = false;
         const phase = (now / 1000) % 9;
         const pan = phase < 3.5 ? -1 + (phase / 3.5) * 2 : phase < 4.5 ? 1 : phase < 8 ? 1 - ((phase - 4.5) / 3.5) * 2 : -1;
-        tx = pan * 24; ty = 6; tsway = pan * 6; tdil = 8;
+        tx = pan * 55; ty = 8; tsway = pan * 6; tdil = 6;
       }
       // staring is measured in time, not in mouse events
       if (!near) staredFrom = 0;
@@ -66,12 +66,12 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
       jx *= 0.94; jy *= 0.94;
       x += (tx + jx - x) * 0.07; y += (ty + jy - y) * 0.07; dil += (tdil - dil) * 0.08; sway += (tsway - sway) * 0.05;
       iris.current?.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-      pupil.current?.setAttribute('r', dil.toFixed(2));
-      housing.current?.setAttribute('transform', `rotate(${sway.toFixed(2)} 120 10)`);
+      pupil.current?.setAttribute('r', (dil * 3.6).toFixed(2));
+      housing.current?.setAttribute('transform', `rotate(${(sway * 0.4).toFixed(2)} 620 260)`);
       raf = requestAnimationFrame(tick);
     };
     // every so often it twitches, as if it heard something
-    const twitch = setInterval(() => { jx = (Math.random() - 0.5) * 30; jy = (Math.random() - 0.5) * 10; }, 4000 + Math.random() * 3000);
+    const twitch = setInterval(() => { jx = (Math.random() - 0.5) * 70; jy = (Math.random() - 0.5) * 22; }, 4000 + Math.random() * 3000);
     const blinker = setInterval(() => blink(), 7000 + Math.random() * 5000);
     addEventListener('pointermove', move);
     raf = requestAnimationFrame(tick);
@@ -87,54 +87,54 @@ export function WatcherCam({ size = 220, className = '' }: { size?: number; clas
   };
 
   return (
-    <div className={`relative ${className}`} style={{ width: size, height: size * 0.83 }}>
+    <div className={`relative ${className}`} style={{ width: size, height: size }}>
       <svg
         ref={ref}
-        viewBox="0 0 240 200"
+        viewBox="270 240 690 690"
         width={size}
-        height={size * 0.83}
+        height={size}
         onClick={snap}
         aria-hidden
-        className="drop-shadow-[0_20px_40px_rgba(0,0,0,.6)] transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]"
-        style={{ transform: zoom ? 'scale(1.35)' : 'scale(1)', transformOrigin: '50% 30%' }}
+        className="transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)]"
+        style={{
+          transform: zoom ? 'scale(1.35)' : 'scale(1)', transformOrigin: '50% 30%',
+          // the photo's concrete ceiling and black floor fade into the page instead of showing as a square
+          WebkitMaskImage: 'radial-gradient(ellipse 50% 50% at 50% 52%, #000 55%, transparent 100%)',
+          maskImage: 'radial-gradient(ellipse 50% 50% at 50% 52%, #000 55%, transparent 100%)',
+        }}
       >
         <defs>
-          <radialGradient id="wc-ball" cx=".42" cy=".38" r=".7">
-            <stop offset="0" stopColor="#f6efe6" /><stop offset=".7" stopColor="#cdbfb2" /><stop offset="1" stopColor="#6e5c61" />
-          </radialGradient>
           <radialGradient id="wc-iris" cx=".5" cy=".5" r=".5">
-            <stop offset="0" stopColor="#1a2a12" /><stop offset=".45" stopColor="#6f9a3e" /><stop offset="1" stopColor="#2c3d1c" />
+            <stop offset="0" stopColor="#8d8a3f" /><stop offset=".4" stopColor="#66783a" /><stop offset=".85" stopColor="#34411f" /><stop offset="1" stopColor="#171f0e" />
           </radialGradient>
-          <linearGradient id="wc-skin" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d9bfa8" /><stop offset="1" stopColor="#a8846c" />
+          <radialGradient id="wc-sclera" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stopColor="#dcddd2" /><stop offset=".7" stopColor="#d6d7cc" /><stop offset="1" stopColor="#d6d7cc" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="wc-lidskin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#c9a791" /><stop offset="1" stopColor="#a98671" />
           </linearGradient>
-          <clipPath id="wc-clip"><ellipse cx="120" cy="120" rx="62" ry="58" /></clipPath>
+          <filter id="wc-blur"><feGaussianBlur stdDeviation="6" /></filter>
+          <clipPath id="wc-iris-cut"><circle cx="482" cy="765" r="78" /></clipPath>
+          <clipPath id="wc-clip"><ellipse cx="592" cy="738" rx="232" ry="178" /></clipPath>
         </defs>
-        <rect x="60" y="0" width="120" height="10" fill="#1f1317" />
         <g ref={housing}>
-          <path d="M44 34 Q120 6 196 34 L188 72 Q120 54 52 72 Z" fill="url(#wc-skin)" opacity=".92" />
-          <path d="M70 30 Q90 24 104 30" stroke="#8a6a58" strokeWidth="1" fill="none" opacity=".6" />
+          <image href="/watcher.jpg" x="0" y="0" width="1200" height="1200" />
           <g clipPath="url(#wc-clip)">
-            <ellipse cx="120" cy="120" rx="62" ry="58" fill="url(#wc-ball)" />
-            <path d="M70 100 q20 6 30 -4 M150 140 q14 -8 24 4 M84 150 q10 -4 18 4 M160 96 q6 10 16 8" stroke="#ff5c61" strokeWidth="1" fill="none" opacity=".55" />
-            <ellipse cx="172" cy="132" rx="16" ry="22" fill="#ff5c61" opacity=".18" />
+            {/* wipe the iris that is baked into the photo, then move a copy of it */}
+            <circle cx="482" cy="765" r="96" fill="url(#wc-sclera)" filter="url(#wc-blur)" />
             <g ref={iris}>
-              <circle cx="120" cy="126" r="22" fill="url(#wc-iris)" />
-              <circle ref={pupil} cx="120" cy="126" r="9" fill="#05030a" />
-              <circle cx="113" cy="119" r="3.5" fill="#fff" opacity=".85" />
+              {/* the photo's own iris, cut out and moved, so nothing synthetic is drawn */}
+              <g clipPath="url(#wc-iris-cut)">
+                <image href="/watcher.jpg" x="0" y="0" width="1200" height="1200" />
+              </g>
             </g>
-            {/* the eyelid slides down as one piece, so the blink animates in every browser */}
-            <g style={{ transform: `translateY(${lid * 120}px)`, transition: 'transform .12s' }}>
-              <rect x="50" y="-80" width="140" height="140" fill="url(#wc-skin)" />
-              <path d="M56 60 Q120 76 184 60" stroke="#5a4034" strokeWidth="3" fill="none" />
-              {[64, 76, 88, 100, 112].map((lx) => (
-                <line key={lx} x1={lx} y1={60 + (lx - 56) * 0.18} x2={lx - 6} y2={70 + (lx - 56) * 0.18} stroke="#3a2a22" strokeWidth="1" />
-              ))}
+            {/* the lid closes over the eyeball for a blink */}
+            <g style={{ transform: lid > 0.5 ? 'translateY(0)' : 'translateY(-420px)', transition: 'transform .12s' }}>
+              <rect x="300" y="500" width="640" height="430" fill="url(#wc-lidskin)" />
+              <path d="M300 585 Q560 660 900 600" stroke="#2b1913" strokeWidth="5" fill="none" transform="translate(0 150)" />
             </g>
           </g>
-          <ellipse cx="120" cy="120" rx="62" ry="58" fill="none" stroke="#3d2c31" strokeWidth="2" />
         </g>
-        <circle cx="176" cy="44" r="3" fill="#ff5c61" className="blink-rec" />
       </svg>
       {/* the shadow lives on the svg, not on a parent: a filter on any parent would shrink this flash to the camera's box */}
       {zoom && <div aria-hidden className="pointer-events-none fixed inset-0 z-[66] bg-lettering/20" style={{ animation: 'powerflick .5s steps(1) 1' }} />}

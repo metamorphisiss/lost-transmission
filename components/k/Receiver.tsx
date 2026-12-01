@@ -71,16 +71,16 @@ export function Receiver() {
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl gap-14 xl:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-8">
-          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.2em] text-amber">I &middot; THE RECEIVER</p>
+          <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-amber">I &middot; THE RECEIVER</p>
           <h2 id="receiver-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">his last night</h2>
-          <p className="max-w-2xl text-[length:calc(22px*var(--ks))] leading-9 text-lettering-muted">Five voices from that night are still on the air. Find where the static breaks, and stay there.</p>
+          <p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Five voices from that night are still on the air. Find where the static breaks, and stay there.</p>
 
           {/* what you are hearing */}
           <div className="flex min-h-[170px] items-center" aria-live="polite">
             {onStation ? (
               <div className="flex w-full min-w-0 flex-col gap-3 overflow-hidden">
-                <span className="text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-amber">{FRAGMENTS[idx].time}</span>
-                {reduced ? <p className="text-[length:calc(30px*var(--ks))]">{FRAGMENTS[idx].line}</p> : (
+                <span className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-amber">{FRAGMENTS[idx].time}</span>
+                {reduced ? <p className="text-[length:calc(30*var(--u))]">{FRAGMENTS[idx].line}</p> : (
                   <FuzzyText fontSize="clamp(22px, 2.6vw, 36px)" fontWeight={400} fontFamily="JetBrains Mono, monospace" color="#f1e6d6" baseIntensity={0.02 + (1 - clarity) * 0.9} hoverIntensity={0.05 + (1 - clarity)} fuzzRange={40} enableHover>
                     {FRAGMENTS[idx].line}
                   </FuzzyText>
@@ -99,7 +99,7 @@ export function Receiver() {
               {Array.from({ length: 92 }, (_, i) => 17 + i).map((t) => (
                 <span key={t} className="absolute top-1/2 w-px bg-lettering-muted/50" style={{ left: `${x(t)}%`, height: t % 10 === 0 ? 28 : 10, transform: 'translateY(-50%)' }} />
               ))}
-              {[20, 40, 60, 80, 100].map((t) => <span key={t} className="absolute top-0 -translate-x-1/2 text-[length:calc(18px*var(--ks))] text-lettering-muted" style={{ left: `${x(t)}%` }}>{t}</span>)}
+              {[20, 40, 60, 80, 100].map((t) => <span key={t} className="absolute top-0 -translate-x-1/2 text-[length:calc(18*var(--u))] text-lettering-muted" style={{ left: `${x(t)}%` }}>{t}</span>)}
               {FRAGMENTS.map((fr, i) => (
                 <span key={fr.f} className={`absolute bottom-1 h-4 w-4 -translate-x-1/2 rounded-full ${heard.includes(i) ? 'bg-phosphor shadow-[0_0_14px_#9dff7a]' : 'hint-pulse bg-amber/70'}`} style={{ left: `${x(fr.f)}%` }} />
               ))}
@@ -116,7 +116,7 @@ export function Receiver() {
                     return <span key={i} className={`h-6 flex-1 ${lit ? (lock >= 1 || (already && onStation) ? 'bg-phosphor' : i > 14 ? 'bg-ink' : 'bg-amber') : 'bg-hairline'}`} />;
                   })}
                 </div>
-                <span className="text-[length:calc(18px*var(--ks))] tracking-[0.18em] text-lettering-muted">
+                <span className="text-[length:calc(18*var(--u))] tracking-[0.18em] text-lettering-muted">
                   {already && onStation ? 'SIGNAL LOCKED' : onStation ? (lock > 0 ? 'HOLD STEADY...' : 'TUNING...') : 'NO SIGNAL'}
                 </span>
               </div>
@@ -125,10 +125,10 @@ export function Receiver() {
         </div>
 
         <aside className="flex flex-col gap-5 border-l border-hairline pl-8" aria-label="Recovered voices">
-          <p className="text-[length:calc(20px*var(--ks))] tracking-[0.18em] text-lettering-muted">VOICES &middot; <span className={allHeard ? 'text-phosphor' : 'text-amber'}>{heard.length}/5</span></p>
+          <p className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">VOICES &middot; <span className={allHeard ? 'text-phosphor' : 'text-amber'}>{heard.length}/5</span></p>
           <ol className="flex flex-col gap-5">
             {FRAGMENTS.map((fr, i) => (
-              <li key={i} className="text-[length:calc(20px*var(--ks))] leading-8">
+              <li key={i} className="text-[length:calc(20*var(--u))] leading-8">
                 <span className="block text-amber">{fr.time}</span>
                 {heard.includes(i) ? (
                   <motion.span initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1 }} className="block text-lettering">{fr.line}</motion.span>
@@ -141,7 +141,7 @@ export function Receiver() {
           {allHeard && !hasKnob && (
             <motion.div initial={{ y: -160, rotate: -40, opacity: 0 }} animate={{ y: 0, rotate: 12, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 9 }} className="mt-2 flex items-center gap-5">
               <HiddenItem id="knob" className="hint-pulse h-28 w-28 rounded-full" label="The tuning knob came loose. Pick it up." />
-              <span className="text-[length:calc(20px*var(--ks))] text-phosphor">Something came loose from the dial.</span>
+              <span className="text-[length:calc(20*var(--u))] text-phosphor">Something came loose from the dial.</span>
             </motion.div>
           )}
         </aside>
