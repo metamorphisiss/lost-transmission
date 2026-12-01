@@ -4,11 +4,14 @@
 .klst {
   --font-sans: "JetBrains Mono", ui-monospace, monospace;
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  /* 1 design px. Tied to the window width, so the page looks the same at any browser zoom or display scaling */
-  --u: clamp(.62px, .0417vw, .95px);
   font-size: calc(15*var(--u));
 }
-@media (max-width: 700px) { .klst { --u: .9px; } }
+/* ONE design unit for the whole 404. It follows the window width, so every size on the page
+   (text, rem spacing, px boxes, canvases) scales together and nothing drifts apart at other zooms. */
+:root { --u: clamp(.62px, .0417vw, .95px); }
+@media (max-width: 700px) { :root { --u: .9px; } }
+/* rem is what Tailwind's gap-*, p-*, h-12 etc. are built on: tie it to the same unit */
+html:has(.klst) { font-size: calc(16 * var(--u)); }
 .klst .f-display { font-family: "Major Mono Display", ui-monospace, monospace; letter-spacing: .02em; }
 .klst .f-glitch { font-family: "Rubik Glitch", system-ui, sans-serif; }
 @media (pointer: fine) { .klst, .klst * { cursor: none !important; } }
@@ -39,7 +42,7 @@
 /* ---------- bakelite keys: the station's buttons ---------- */
 .klst .key {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .7em;
-  min-height: calc(60*var(--u)); padding: 0 30px 0 26px; font-size: calc(18*var(--u)); letter-spacing: .22em; text-transform: uppercase;
+  min-height: calc(60*var(--u)); padding: 0 calc(30*var(--u)) 0 calc(26*var(--u)); font-size: calc(18*var(--u)); letter-spacing: .22em; text-transform: uppercase;
   color: var(--color-lettering);
   background: linear-gradient(180deg, #2c1d21 0%, #1a1013 100%);
   border: 1px solid #4a363c; border-radius: 4px;
@@ -55,7 +58,7 @@
 .klst .key-go { color: var(--color-phosphor); border-color: rgba(157,255,122,.45); }
 .klst .key-go::before { background: var(--color-phosphor); box-shadow: 0 0 12px var(--color-phosphor); }
 .klst .key-go:hover { color: #d9ffc9; border-color: var(--color-phosphor); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -3px 0 rgba(0,0,0,.5), 0 6px 0 #0a0506, 0 0 30px rgba(157,255,122,.25); }
-.klst .key-sm { min-height: calc(50*var(--u)); font-size: calc(16*var(--u)); padding: 0 20px 0 18px; }
+.klst .key-sm { min-height: calc(50*var(--u)); font-size: calc(16*var(--u)); padding: 0 calc(20*var(--u)) 0 calc(18*var(--u)); }
 
 /* a pulsing hint ring used to point at things */
 .hint-pulse { animation: hintpulse 2.2s ease-out infinite; }

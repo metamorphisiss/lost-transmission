@@ -76,7 +76,7 @@ export function Receiver() {
           <p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Five voices from that night are still on the air. Find where the static breaks, and stay there.</p>
 
           {/* what you are hearing */}
-          <div className="flex min-h-[170px] items-center" aria-live="polite">
+          <div className="flex min-h-[calc(170*var(--u))] items-center" aria-live="polite">
             {onStation ? (
               <div className="flex w-full min-w-0 flex-col gap-3 overflow-hidden">
                 <span className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-amber">{FRAGMENTS[idx].time}</span>
@@ -103,7 +103,7 @@ export function Receiver() {
               {FRAGMENTS.map((fr, i) => (
                 <span key={fr.f} className={`absolute bottom-1 h-4 w-4 -translate-x-1/2 rounded-full ${heard.includes(i) ? 'bg-phosphor shadow-[0_0_14px_#9dff7a]' : 'hint-pulse bg-amber/70'}`} style={{ left: `${x(fr.f)}%` }} />
               ))}
-              <motion.span className="absolute bottom-0 top-6 w-[3px] bg-ink shadow-[0_0_16px_#ff5c61]" animate={{ left: `${x(freq)}%` }} transition={{ type: 'spring', stiffness: 220, damping: 26 }} />
+              <motion.span className="absolute bottom-0 top-6 w-[calc(3*var(--u))] bg-ink shadow-[0_0_16px_#ff5c61]" animate={{ left: `${x(freq)}%` }} transition={{ type: 'spring', stiffness: 220, damping: 26 }} />
             </div>
             <Slider min={17} max={108} step={0.05} value={[freq]} onValueChange={(v) => { setFreq(v[0]); if (Math.random() < 0.12) audio.play('click', 0.12, 1.5); }} thumbLabel="Tuning dial" valueText={valueText} className="-mt-20 h-20 opacity-0 focus-within:opacity-100 [&_[role=slider]]:h-20" />
             <div className="mt-8 flex flex-wrap items-center gap-8">

@@ -33,3 +33,15 @@ export function usePath() {
   useEffect(() => { setP(window.location.pathname); }, []);
   return p;
 }
+
+/** The 404's design unit in px, the same number as --u in klst.css. Use it for sizes that must be numbers (canvas text, SVG width). */
+export function useUnit() {
+  const [u, setU] = useState(0.8);
+  useEffect(() => {
+    const f = () => setU(innerWidth <= 700 ? 0.9 : Math.min(0.95, Math.max(0.62, innerWidth * 0.000417)));
+    f();
+    addEventListener('resize', f);
+    return () => removeEventListener('resize', f);
+  }, []);
+  return u;
+}

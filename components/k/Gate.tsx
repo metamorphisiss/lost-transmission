@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { audio } from '@/lib/audio';
 import { useGame, findItem } from '@/lib/game';
-import { usePath, useReducedMotion } from '@/lib/hooks';
+import { usePath, useReducedMotion, useUnit } from '@/lib/hooks';
 import { ParticleText, SplitFlapText } from '@/components/journey/effects';
 import { PowerSwitch } from './Chrome';
 import { WatcherCam } from './WatcherCam';
@@ -25,6 +25,7 @@ const row = (d: string, p: string) => `${d} ${p}`.slice(0, COLS);
 
 /** One line on the arrivals board: it flips to a new lost request every few seconds. */
 function BoardRow({ seed, antenna = false }: { seed: number; antenna?: boolean }) {
+  const u = useUnit();
   const [i, setI] = useState(seed);
   const [showAntenna, setShowAntenna] = useState(false);
   const has = useGame((s) => s.found.includes('antenna'));
@@ -46,7 +47,7 @@ function BoardRow({ seed, antenna = false }: { seed: number; antenna?: boolean }
   const text = showAntenna ? row('??.??.????', 'ANTENNA') : row(d, p);
   return (
     <div className="relative">
-      <SplitFlapText text={text} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-? " tileColor="#1a1013" textColor={showAntenna ? '#9dff7a' : '#a99a8c'} fontSize={19} padTo={COLS} gap={2} tileRadius={1} align="left" loop={false} intro={false} />
+      <SplitFlapText text={text} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-? " tileColor="#1a1013" textColor={showAntenna ? '#9dff7a' : '#a99a8c'} fontSize={Math.round(19 * u)} padTo={COLS} gap={2} tileRadius={1} align="left" loop={false} intro={false} />
       {showAntenna && !has && (
         <button
           data-hidden-item="antenna"
@@ -63,6 +64,7 @@ function BoardRow({ seed, antenna = false }: { seed: number; antenna?: boolean }
 export function Gate() {
   const path = usePath();
   const reduced = useReducedMotion();
+  const u = useUnit();
   const loop = useGame((s) => s.loop);
   const [arrived, setArrived] = useState('');
   useEffect(() => {
@@ -79,9 +81,9 @@ export function Gate() {
           nothing is broadcasting here
         </h1>
 
-        <div className="relative h-[96px] w-full max-w-xl overflow-hidden" aria-hidden>
+        <div className="relative h-[calc(96*var(--u))] w-full max-w-xl overflow-hidden" aria-hidden>
           {path && !reduced && (
-            <ParticleText text={path} color="#ff5c61" highlightColor="#f1e6d6" fontFamily="JetBrains Mono, monospace" fontWeight={500} fontSize={Math.min(40, 560 / Math.max(8, path.length))} particleSize={1.6} density={0.9} style={{ minHeight: 0 }} intro="scan" pointerRepel={2.2} repelRadius={90} idleDrift={0.4} clickBurst />
+            <ParticleText text={path} color="#ff5c61" highlightColor="#f1e6d6" fontFamily="JetBrains Mono, monospace" fontWeight={500} fontSize={Math.min(40, 560 / Math.max(8, path.length)) * u} particleSize={1.6} density={0.9} style={{ minHeight: 0 }} intro="scan" pointerRepel={2.2} repelRadius={90} idleDrift={0.4} clickBurst />
           )}
         </div>
         <p className="sr-only">You asked for {path || 'this address'}.</p>
@@ -104,15 +106,15 @@ export function Gate() {
       </div>
 
       <div className="relative z-10 flex flex-col items-center gap-6 lg:items-end">
-        <WatcherCam size={260} />
-        <div className="w-full max-w-[720px] overflow-hidden border border-hairline bg-cabinet/70 p-4 backdrop-blur-sm">
+        <WatcherCam size={Math.round(260 * u)} />
+        <div className="w-full max-w-[calc(720*var(--u))] overflow-hidden border border-hairline bg-cabinet/70 p-4 backdrop-blur-sm">
           <div className="mb-3 flex justify-between text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">
             <span>LOST REQUESTS</span><span className="text-ink"><span className="blink-rec">&#9679;</span> LIVE</span>
           </div>
           <div className="flex flex-col gap-1.5 overflow-hidden">
             {[0, 1, 2, 3, 4, 5].map((s) => <BoardRow key={s} seed={s} antenna={s === 3} />)}
             <div className="mt-2 border-t border-hairline pt-2">
-              <SplitFlapText text={yours} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-? " tileColor="#2a1215" textColor="#ff5c61" fontSize={19} padTo={COLS} gap={2} tileRadius={1} align="left" loop={false} />
+              <SplitFlapText text={yours} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./-? " tileColor="#2a1215" textColor="#ff5c61" fontSize={Math.round(19 * u)} padTo={COLS} gap={2} tileRadius={1} align="left" loop={false} />
             </div>
           </div>
           <p className="mt-3 text-[length:calc(20*var(--u))] tracking-[0.2em] text-lettering-muted">Watch the board. One line is not a request.</p>

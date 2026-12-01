@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { audio, type Mix } from '@/lib/audio';
 import { itemSrc, ITEMS, ITEM_ORDER, findItem, objective, setGame, useGame, type ItemId } from '@/lib/game';
-import { useReducedMotion } from '@/lib/hooks';
+import { useReducedMotion, useUnit } from '@/lib/hooks';
 import { HalftoneReveal, SplitFlapText } from './effects';
 
 /** Scroll to a scene the way the station does it: a breath of static, then a slow glide. */
@@ -54,8 +54,8 @@ export function PowerSwitch({ big = false }: { big?: boolean }) {
   };
   return (
     <button onClick={toggle} role="switch" aria-checked={on} aria-label={on ? 'Power on. Sound is playing. Press to turn it off.' : 'Power off. Turn on for the full transmission, with sound.'} className={`group flex items-center gap-5 text-left ${big ? 'min-h-16' : 'min-h-12'}`}>
-      <span className={`relative flex shrink-0 items-start justify-center rounded-[3px] border border-lettering-muted bg-gradient-to-b from-[#2c1d21] to-[#140b0e] shadow-[0_4px_0_#0a0506] ${big ? 'h-16 w-10' : 'h-11 w-7'} ${!on && big ? 'hint-pulse' : ''}`}>
-        <span className={`absolute left-1/2 w-[62%] -translate-x-1/2 rounded-[2px] transition-all duration-200 ${big ? 'h-7' : 'h-5'} ${on ? 'top-1 bg-phosphor shadow-[0_0_14px_#9dff7a]' : 'bottom-1 bg-lettering'}`} />
+      <span className={`relative flex shrink-0 items-start justify-center rounded-[calc(3*var(--u))] border border-lettering-muted bg-gradient-to-b from-[#2c1d21] to-[#140b0e] shadow-[0_4px_0_#0a0506] ${big ? 'h-16 w-10' : 'h-11 w-7'} ${!on && big ? 'hint-pulse' : ''}`}>
+        <span className={`absolute left-1/2 w-[62%] -translate-x-1/2 rounded-[calc(2*var(--u))] transition-all duration-200 ${big ? 'h-7' : 'h-5'} ${on ? 'top-1 bg-phosphor shadow-[0_0_14px_#9dff7a]' : 'bottom-1 bg-lettering'}`} />
       </span>
       <span className="flex flex-col gap-1">
         <span className={`tracking-[0.2em] ${big ? 'text-[length:calc(22*var(--u))]' : 'text-[length:calc(18*var(--u))]'} ${on ? 'text-phosphor' : 'text-lettering'}`}>POWER {on ? 'ON' : 'OFF'}</span>
@@ -97,12 +97,13 @@ function Mixer() {
 
 /** The objective strip: always says what the station wants from you next. Click it to go there. */
 function Objective() {
+  const u = useUnit();
   const st = useGame((s) => s);
   const o = objective(st);
   return (
     <button onClick={() => goTo(o.target)} className="pointer-events-auto group flex items-center gap-4 border border-hairline bg-cabinet/85 px-4 py-2 backdrop-blur-sm hover:border-phosphor/60" aria-label={`Next: ${o.text}. Go there.`}>
       <span className="text-[length:calc(18*var(--u))] tracking-[0.18em] text-lettering-muted">NEXT</span>
-      <SplitFlapText text={o.text} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ " tileColor="#1a1013" textColor="#9dff7a" fontSize={18} padTo={24} gap={2} tileRadius={1} align="left" loop={false} />
+      <SplitFlapText text={o.text} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/ " tileColor="#1a1013" textColor="#9dff7a" fontSize={Math.round(18 * u)} padTo={24} gap={2} tileRadius={1} align="left" loop={false} />
       <span className="text-[length:calc(20*var(--u))] text-phosphor transition group-hover:translate-y-1">&darr;</span>
     </button>
   );
@@ -141,7 +142,7 @@ function Notes() {
             {ITEM_ORDER.map((id, i) => {
               const has = found.includes(id);
               return (
-                <li key={id} className={`grid grid-cols-[36px_1fr] gap-2 text-[length:calc(21*var(--u))] leading-8 ${has ? 'text-lettering-muted line-through decoration-hairline' : 'text-lettering'}`}>
+                <li key={id} className={`grid grid-cols-[calc(36*var(--u))_1fr] gap-2 text-[length:calc(21*var(--u))] leading-8 ${has ? 'text-lettering-muted line-through decoration-hairline' : 'text-lettering'}`}>
                   <span className="text-amber">{i + 1}.</span>
                   <span><span className="text-lettering-muted">{ITEMS[id].where}.</span> {ITEMS[id].riddle}</span>
                 </li>
@@ -157,6 +158,7 @@ function Notes() {
 
 /** The moment a part is found: the world freezes, the part resolves out of dots, its name clacks in, and the way on is shown. */
 function Discovery() {
+  const u = useUnit();
   const id = useGame((s) => s.discovery);
   const st = useGame((s) => s);
   const reduced = useReducedMotion();
@@ -187,7 +189,7 @@ function Discovery() {
                 <HalftoneReveal src={itemSrc(id)} fit="contain" mode="color" shape="dot" cellSize={5} paperColor="#12090c" revealRadius={160} wander intro linger={0.9} style={{ minHeight: 0 }} />
               )}
             </div>
-            <div className="min-h-[56px]"><SplitFlapText text={ITEMS[id].name.toUpperCase()} charset="alpha" tileColor="#1f1317" textColor="#f1e6d6" fontSize={34} padTo={14} loop={false} /></div>
+            <div className="min-h-[calc(56*var(--u))]"><SplitFlapText text={ITEMS[id].name.toUpperCase()} charset="alpha" tileColor="#1f1317" textColor="#f1e6d6" fontSize={Math.round(34 * u)} padTo={14} loop={false} /></div>
             {ITEMS[id].engraved && <p className="text-[length:calc(22*var(--u))] text-lettering-muted">Engraved on it: <span className="f-display text-4xl text-amber">{ITEMS[id].engraved}</span></p>}
             <div className="flex flex-wrap justify-center gap-5 pt-2">
               <button ref={btn} onClick={follow} className="key key-go">Follow the signal &darr;</button>
@@ -215,7 +217,7 @@ function Whisper() {
   return (
     <AnimatePresence>
       {show && next && !st.discovery && !st.openRoom && (
-        <motion.div initial={{ opacity: 0, x: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} className="pointer-events-auto fixed right-6 top-24 z-[58] max-w-[440px] border-l-2 border-ink bg-cabinet/90 p-5 backdrop-blur" role="status">
+        <motion.div initial={{ opacity: 0, x: 30, filter: 'blur(8px)' }} animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} className="pointer-events-auto fixed right-6 top-24 z-[58] max-w-[calc(440*var(--u))] border-l-2 border-ink bg-cabinet/90 p-5 backdrop-blur" role="status">
           <p className="text-[length:calc(18*var(--u))] tracking-[0.18em] text-ink">THE OPERATOR WHISPERS</p>
           <p className="mt-2 text-[length:calc(22*var(--u))] leading-9 text-lettering">&ldquo;{ITEMS[next].riddle}&rdquo;</p>
           <button onClick={() => setShow(false)} className="mt-2 text-[length:calc(18*var(--u))] text-lettering-muted underline underline-offset-4">dismiss</button>

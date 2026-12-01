@@ -45,14 +45,14 @@ function Studio() {
     <div className="relative grid h-full w-full place-items-center">
       <div className="absolute inset-0 opacity-70">{!reduced && <DitherVeil src="/archive/1975-onair.webp" fit="cover" pattern="bayer" pixelSize={3} palette="duotone" inkColor="#6e5c61" paperColor="#12090c" revealRadius={220} linger={0.7} wander />}</div>
       <div className="relative z-10 grid w-full max-w-6xl items-center gap-12 px-8 lg:grid-cols-[auto_1fr]">
-        <div className="relative mx-auto h-[440px] w-[480px] rounded-md border border-hairline bg-gradient-to-b from-[#2a1b1f] to-[#120a0c] shadow-[0_30px_60px_rgba(0,0,0,.6)]">
-          {lifted && <HiddenItem id="grille" className="hint-pulse absolute left-[70px] top-[50px] h-[300px] w-[300px] rounded-full" label="Under the record: a speaker grille. Pick it up." />}
+        <div className="relative mx-auto h-[calc(440*var(--u))] w-[calc(480*var(--u))] rounded-md border border-hairline bg-gradient-to-b from-[#2a1b1f] to-[#120a0c] shadow-[0_30px_60px_rgba(0,0,0,.6)]">
+          {lifted && <HiddenItem id="grille" className="hint-pulse absolute left-[calc(70*var(--u))] top-[calc(50*var(--u))] h-[calc(300*var(--u))] w-[calc(300*var(--u))] rounded-full" label="Under the record: a speaker grille. Pick it up." />}
           <div
             ref={disc}
             onPointerMove={onMove}
             onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); last.current = null; }}
             onPointerUp={() => { last.current = null; }}
-            className={`absolute left-[50px] top-[30px] h-[340px] w-[340px] cursor-grab touch-none rounded-full transition-[transform,opacity] duration-1000 ${lifted ? 'pointer-events-none -translate-y-[60%] translate-x-[40%] rotate-12 opacity-30' : ''}`}
+            className={`absolute left-[calc(50*var(--u))] top-[calc(30*var(--u))] h-[calc(340*var(--u))] w-[calc(340*var(--u))] cursor-grab touch-none rounded-full transition-[transform,opacity] duration-1000 ${lifted ? 'pointer-events-none -translate-y-[60%] translate-x-[40%] rotate-12 opacity-30' : ''}`}
             style={{ rotate: `${angle}deg` }}
             aria-hidden
           >
@@ -66,7 +66,7 @@ function Studio() {
               <circle cx="100" cy="100" r="3" fill="#12090c" />
             </svg>
           </div>
-          <svg viewBox="0 0 100 200" className="pointer-events-none absolute right-6 top-6 h-[300px] w-[150px]" aria-hidden>
+          <svg viewBox="0 0 100 200" className="pointer-events-none absolute right-6 top-6 h-[calc(300*var(--u))] w-[calc(150*var(--u))]" aria-hidden>
             <circle cx="70" cy="20" r="14" fill="#3d2c31" stroke="#a99a8c" />
             <path d="M70 20 L64 150 L40 176" stroke="#a99a8c" strokeWidth="5" fill="none" strokeLinecap="round" />
             <rect x="30" y="170" width="20" height="14" fill="#f1e6d6" transform="rotate(30 40 177)" />
@@ -75,7 +75,7 @@ function Studio() {
         <div className="flex flex-col gap-6">
           <p className="text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Some messages only play in reverse.</p>
           <button onPointerDown={() => spin(-140)} className="key key-sm self-start" aria-label="Scratch the record backwards">&#9664;&#9664; Scratch back</button>
-          <div className="flex min-h-[200px] flex-col gap-3" aria-live="polite">
+          <div className="flex min-h-[calc(200*var(--u))] flex-col gap-3" aria-live="polite">
             {LINES.slice(0, shown).map((l) => (
               <motion.p key={l} initial={{ opacity: 0, filter: 'blur(8px)', scaleX: -1 }} animate={{ opacity: 1, filter: 'blur(0px)', scaleX: 1 }} transition={{ duration: 1.2 }} className="text-[length:calc(26*var(--u))] leading-10 text-lettering">{l}</motion.p>
             ))}
@@ -121,7 +121,7 @@ function NightLog({ onLead }: { onLead: () => void }) {
             <button type="submit" className="key key-sm">Search</button>
           </div>
         </form>
-        <div aria-live="polite" className="flex min-h-[280px] flex-col gap-3">
+        <div aria-live="polite" className="flex min-h-[calc(280*var(--u))] flex-col gap-3">
           {result === 'miss' && <p className="text-[length:calc(24*var(--u))] text-ink">No entries. The log only remembers one night.</p>}
           {result === 'hit' && ENTRIES.slice(0, n).map(([d, t]) => (
             <motion.p key={d} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="border-l-2 border-amber/60 bg-cabinet/80 py-1.5 pl-5 text-[length:calc(21*var(--u))] leading-8">
@@ -244,7 +244,7 @@ function Camera() {
   return (
     <div className="relative grid w-full place-items-start justify-center px-6 pb-10">
       <div className="flex w-full max-w-6xl flex-col gap-5">
-        <div className="relative overflow-hidden rounded-[18px] border-[10px] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
+        <div className="relative overflow-hidden rounded-[calc(18*var(--u))] border-[calc(10*var(--u))] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
           <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video max-h-[62vh] w-full touch-none grayscale pointer-fine:cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
           <div className="pointer-events-none absolute left-5 top-4 text-[length:calc(20*var(--u))] tracking-[0.15em] text-lettering"><span className="blink-rec text-ink">&#9679;</span> REC &middot; CAM 4 &middot; CORRIDOR B</div>
           <div className="pointer-events-none absolute right-5 top-4 text-[length:calc(20*var(--u))] tracking-[0.15em] text-amber">30.11.1975 &middot; {stamp(t)}</div>
@@ -255,7 +255,7 @@ function Camera() {
           <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); scrub(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape" className="h-2 flex-1 accent-[#ff5c61]" />
           <span className="w-40 text-right text-[length:calc(20*var(--u))] text-amber">{stamp(t)}</span>
         </div>
-        <div aria-live="polite" className="min-h-[90px] text-[length:calc(24*var(--u))] leading-10">
+        <div aria-live="polite" className="min-h-[calc(90*var(--u))] text-[length:calc(24*var(--u))] leading-10">
           {seen === 'boy' && <p>A boy, maybe twelve, looking straight into the camera. <span className="text-amber">He stood there, perfectly still, until the tape ran out.</span></p>}
           {seen === 'op' && <p className="text-ink">The night operator, at the end of the corridor. He is walking toward the boy.</p>}
           {!seen && <p className="text-lettering-muted">The tape runs ten minutes. Look closely.</p>}
@@ -299,7 +299,7 @@ function Missing() {
   }, [path]);
   return (
     <div className="relative grid h-full w-full place-items-center px-8">
-      <div className="grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[440px_1fr]">
+      <div className="grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[calc(440*var(--u))_1fr]">
         <div className="relative mx-auto aspect-[3/4] w-[min(440px,80vw)] shadow-[0_30px_80px_rgba(0,0,0,.7)]">
           {items && <MorphSlider items={items} autoplay autoplayDelay={4200} loop showControls={false} showIndicators={false} showCaptions={false} intensity={0.8} radius={0} />}
         </div>
@@ -414,7 +414,7 @@ export function Archive() {
           {ROOMS.map((y, i) => (
             <li key={y} className={i % 2 ? 'lg:translate-y-16' : ''}>
               <button onClick={() => enter(y)} className="group flex w-full flex-col items-center gap-3 text-center" aria-label={`Enter ${y}: ${ROOM_INFO[y].title}`}>
-                <div className={`relative h-[330px] w-[248px] ${glow[y] ? 'hint-pulse' : ''}`}>
+                <div className={`relative h-[calc(330*var(--u))] w-[calc(248*var(--u))] ${glow[y] ? 'hint-pulse' : ''}`}>
                   {near && !reduced ? <DecayCard image={ROOM_INFO[y].cover} width={248} height={330} intensity={0.9} radius={0} /> : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={ROOM_INFO[y].cover} alt="" width={248} height={330} className="h-full w-full object-cover" />

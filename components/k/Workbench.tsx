@@ -6,7 +6,7 @@ import { Slider } from '@/components/ui/slider';
 import { audio, type Sound } from '@/lib/audio';
 import { itemSrc, ITEMS, ITEM_ORDER, setGame, useGame, type ItemId } from '@/lib/game';
 import { guessRoute } from '@/lib/guessRoute';
-import { useNear, usePath, useReducedMotion } from '@/lib/hooks';
+import { useNear, usePath, useReducedMotion, useUnit } from '@/lib/hooks';
 import { FuzzyText, SplitFlapText, TearTicket } from './effects';
 import { FRAGMENTS } from './Receiver';
 
@@ -24,7 +24,7 @@ const SLOTS: Record<ItemId, { x: number; y: number; w: number; sound: Sound; lif
 function Radio({ installed, target, onSlot, freq }: { installed: ItemId[]; target: ItemId | null; onSlot: (id: ItemId) => void; freq: number }) {
   const warm = installed.includes('valve');
   return (
-    <div className="relative mx-auto aspect-[1.5] w-full max-w-[980px]">
+    <div className="relative mx-auto aspect-[1.5] w-full max-w-[calc(980*var(--u))]">
       <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full" aria-hidden>
         <defs>
           <linearGradient id="case" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a2620" /><stop offset="1" stopColor="#1c110f" /></linearGradient>
@@ -65,6 +65,7 @@ function Radio({ installed, target, onSlot, freq }: { installed: ItemId[]; targe
 
 /** Stage 2 and 3: assemble the radio from what you found, then use it to go home. */
 export function Workbench() {
+  const u = useUnit();
   const router = useRouter();
   const path = usePath() || '/';
   const reduced = useReducedMotion();
@@ -190,7 +191,7 @@ export function Workbench() {
             <p className="max-w-md text-[length:calc(21*var(--u))] text-lettering-muted">The dial won&rsquo;t turn without its knob.</p>
           )}
 
-          <div className="min-h-[120px] max-w-2xl" aria-live="polite">
+          <div className="min-h-[calc(120*var(--u))] max-w-2xl" aria-live="polite">
             {broadcast >= 0 && FRAGMENTS.slice(0, broadcast + 1).map((fr, i) => (
               <motion.p key={i} initial={{ opacity: 0, filter: 'blur(8px)' }} animate={{ opacity: i === broadcast ? 1 : 0.45, filter: 'blur(0px)' }} transition={{ duration: 1 }} className="text-[length:calc(22*var(--u))] leading-9">
                 <span className="text-amber">{fr.time} </span>{fr.line}
@@ -212,7 +213,7 @@ export function Workbench() {
                     }>
                     <div className="flex h-full flex-col justify-between p-6 text-left">
                       <span className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">KLST &middot; ONE WAY</span>
-                      <SplitFlapText text={printed ? 'HOME 17.17' : 'DEFAULT ROUTE HOME'} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. " tileColor="#12090c" textColor={printed ? '#9dff7a' : '#f1e6d6'} fontSize={32} padTo={18} gap={2} align="left" loop={false} />
+                      <SplitFlapText text={printed ? 'HOME 17.17' : 'DEFAULT ROUTE HOME'} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. " tileColor="#12090c" textColor={printed ? '#9dff7a' : '#f1e6d6'} fontSize={Math.round(32 * u)} padTo={18} gap={2} align="left" loop={false} />
                       <span className="text-[length:calc(20*var(--u))] text-lettering-muted">Departs <span className="text-amber">17:17</span> &middot; for him, and everyone after</span>
                     </div>
                   </TearTicket>
@@ -227,7 +228,7 @@ export function Workbench() {
           </AnimatePresence>
           {complete && !printed && !locked && (
             <div className="max-w-md">
-              {reduced ? <p>Tune to what is engraved.</p> : <FuzzyText fontSize={18} fontFamily="JetBrains Mono, monospace" color="#9dff7a" baseIntensity={0.2}>TUNE TO WHAT IS ENGRAVED</FuzzyText>}
+              {reduced ? <p>Tune to what is engraved.</p> : <FuzzyText fontSize={Math.round(18 * u)} fontFamily="JetBrains Mono, monospace" color="#9dff7a" baseIntensity={0.2}>TUNE TO WHAT IS ENGRAVED</FuzzyText>}
             </div>
           )}
         </div>
