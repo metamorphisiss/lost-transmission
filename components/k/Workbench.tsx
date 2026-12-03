@@ -268,7 +268,7 @@ export function Workbench() {
 
           <AnimatePresence>
             {(printed || !complete) && (
-              <motion.div initial={{ y: -40, opacity: 0, clipPath: 'inset(0 0 100% 0)' }} animate={{ y: 0, opacity: 1, clipPath: 'inset(0 0 0% 0)' }} transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }} className="flex flex-col items-center gap-6">
+              <motion.div initial={{ y: -40, opacity: 0, clipPath: 'inset(-90px -90px 100% -90px)' }} animate={{ y: 0, opacity: 1, clipPath: 'inset(-90px -90px -90px -90px)' }} transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }} className="flex flex-col items-center gap-6">
                 {near && (
                   <TearTicket torn={torn} onTear={leave} width={ticketW} height={Math.round(ticketW * 0.385)} stubSize={Math.round(ticketW * 0.27)} radius={2} background="#1f1317" color="#f1e6d6" stubBackground="#12090c" border borderColor="#3d2c31" tilt={!reduced} ariaLabel="One-way ticket home. Drag the stub to tear it."
                     stub={
