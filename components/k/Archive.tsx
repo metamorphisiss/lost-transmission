@@ -1,18 +1,20 @@
 'use client';
+import { Reveal } from '@/components/chrome/Reveal';
+import { BlurIn } from '@/components/chrome/BlurIn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { audio } from '@/lib/audio';
-import { ROOMS, game, setGame, useGame, visitRoom, type Room } from '@/lib/game';
+import { ROOMS, findNotice, game, setGame, useGame, visitRoom, type Room } from '@/lib/game';
 import { useNear, usePath, useReducedMotion } from '@/lib/hooks';
-import { DecayCard, DitherVeil, FaultyTerminal, MorphSlider, ParticleText } from './effects';
+import { DecayCard, DitherVeil, MorphSlider, ParticleText } from './effects';
 import { HiddenItem } from './Chrome';
 
 export const ROOM_INFO: Record<Room, { title: string; line: string; cover: string }> = {
-  1975: { title: 'The studio', line: 'The last record is still on the turntable.', cover: '/archive/1975.webp' },
-  1992: { title: 'The night log', line: 'His mother came back every year. The log remembers.', cover: '/archive/1992.webp' },
-  2009: { title: 'Camera 4', line: 'The corridor was always being watched.', cover: '/archive/2009.webp' },
+  1975: { title: 'The studio', line: 'The last record is still on the turntable. Some messages only play backwards.', cover: '/archive/1975.webp' },
+  1992: { title: 'The night log', line: 'Seventeen years of entries. One night is missing from the book.', cover: '/archive/1992.webp' },
+  2009: { title: 'Camera 4', line: 'Corridor B, from a tape nobody watched. Pause where something moves.', cover: '/archive/2009.webp' },
   2026: { title: 'Missing', line: 'They are still putting up posters.', cover: '/archive/2026.webp' },
-  2043: { title: 'Still', line: 'Something only forms if you are completely still.', cover: '/archive/2043.webp' },
+  2043: { title: 'Still', line: 'Something forms only for those who do not move.', cover: '/archive/2043.webp' },
 };
 
 /* ---------- 1975: scratch the last record backwards ---------- */
@@ -22,7 +24,7 @@ function Studio() {
   const [turns, setTurns] = useState(0);
   const disc = useRef<HTMLDivElement>(null);
   const last = useRef<number | null>(null);
-  const LINES = ['Good night, wherever you are.', 'Your mother is waiting by the radio.', 'If you can hear this, the dial is the door.', 'This is KLST, calling the boy.'];
+  const LINES = ['Good night, wherever you are.', 'Ansel, if you can hear this: stay where there is light.', 'Do not walk on.', 'This is KLST. Still calling.'];
   const shown = Math.min(LINES.length, Math.floor(turns));
   const lifted = turns >= 4;
   useEffect(() => { audio.loop('room', 'musicbox', 0.25, 0.92, 2600); return () => audio.stopLoop('room'); }, []);
@@ -44,7 +46,7 @@ function Studio() {
   return (
     <div className="relative grid h-full w-full place-items-center">
       <div className="absolute inset-0 opacity-70">{!reduced && <DitherVeil src="/archive/1975-onair.webp" fit="cover" pattern="bayer" pixelSize={3} palette="duotone" inkColor="#6e5c61" paperColor="#12090c" revealRadius={220} linger={0.7} wander />}</div>
-      <div className="relative z-10 grid w-full max-w-6xl items-center gap-12 px-8 lg:grid-cols-[auto_1fr]">
+      <div className="relative z-10 grid w-full max-w-[1480px] items-center gap-12 px-8 lg:grid-cols-[auto_1fr]">
         <div className="relative mx-auto h-[calc(440*var(--u))] w-[calc(480*var(--u))] rounded-md border border-hairline bg-gradient-to-b from-[#2a1b1f] to-[#120a0c] shadow-[0_30px_60px_rgba(0,0,0,.6)]">
           {lifted && <HiddenItem id="grille" className="hint-pulse absolute left-[calc(70*var(--u))] top-[calc(50*var(--u))] h-[calc(300*var(--u))] w-[calc(300*var(--u))] rounded-full" label="Under the record: a speaker grille. Pick it up." />}
           <div
@@ -73,7 +75,7 @@ function Studio() {
           </svg>
         </div>
         <div className="flex flex-col gap-6">
-          <p className="text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Some messages only play in reverse.</p>
+          <p className="text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Some messages only play in reverse. Drag the record round the wrong way (or press the button) and listen.</p>
           <button onPointerDown={() => spin(-140)} className="key key-sm self-start" aria-label="Scratch the record backwards">&#9664;&#9664; Scratch back</button>
           <div className="flex min-h-[calc(200*var(--u))] flex-col gap-3" aria-live="polite">
             {LINES.slice(0, shown).map((l) => (
@@ -87,51 +89,111 @@ function Studio() {
   );
 }
 
-/* ---------- 1992: search the night log on the typewriter ---------- */
-const MATCH = /\b(boy|son|him|kid|child|mother|30\.?11|1975|missing)\b/i;
-function NightLog({ onLead }: { onLead: () => void }) {
-  const path = usePath() || '/';
-  const reduced = useReducedMotion();
-  const [q, setQ] = useState('');
-  const [result, setResult] = useState<'none' | 'miss' | 'hit'>('none');
-  const [n, setN] = useState(0);
-  const input = useRef<HTMLInputElement>(null);
-  const ENTRIES = [
-    ['30.11.1992 16:31', 'She came in again. Seventeen years to the minute. She still asks for the night operator.'],
-    ['30.11.1992 16:40', 'She left a photograph of a boy on a stairwell. Corridor B.'],
-    ['30.11.1992 16:48', `The request he typed is still in the log: a page nobody built. Tonight someone asked for ${path}.`],
-    ['30.11.1992 17:02', 'Camera 4 covers corridor B. The tapes go all the way back. Nobody has ever watched them.'],
-  ];
-  useEffect(() => { audio.loop('room', 'fluoro', 0.35); const t = setTimeout(() => input.current?.focus(), 400); return () => { clearTimeout(t); audio.stopLoop('room'); }; }, []);
+/* ---------- 1992: the night log has a missing page. Rub the next one with a pencil. ---------- */
+const IMPRESSION = ['30.11.1975   17:02', 'THE NOTICE IS NOT FINISHED.', 'IF ANYONE READS THIS:', 'HARROW ROAD, LEFT AT THE CHEMIST,', 'THE THIRD HOUSE.          - V.'];
+const RW = 640, RH = 300, GX = 32, GY = 15;
+
+/** A page with something pressed into it. Drag a pencil across it: the graphite skips the grooves and the writing appears. */
+function RubPage({ done, onDone }: { done: boolean; onDone: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const mask = useRef<HTMLCanvasElement | null>(null);
+  const last = useRef<{ x: number; y: number } | null>(null);
+  const cells = useRef(new Set<number>());
+  const lastSound = useRef(0);
+  const finished = useRef(done);
   useEffect(() => {
-    if (result !== 'hit' || n >= ENTRIES.length) return;
-    const t = setTimeout(() => { setN((v) => v + 1); audio.play('typewriter', 0.4, 1.1); }, 1400);
-    return () => clearTimeout(t);
-  }, [result, n, ENTRIES.length]);
-  const submit = (e: React.FormEvent) => { e.preventDefault(); audio.play('typewriter', 0.5, 0.9); setN(0); setResult(MATCH.test(q) ? 'hit' : 'miss'); };
+    const m = document.createElement('canvas'); m.width = RW; m.height = RH;
+    const x = m.getContext('2d')!;
+    x.fillStyle = '#fff'; x.font = 'bold 25px "JetBrains Mono", monospace'; x.textBaseline = 'middle';
+    IMPRESSION.forEach((l, i) => x.fillText(l, 22, 34 + i * 56));
+    mask.current = m;
+    if (finished.current) for (let y = 0; y < RH + 20; y += 24) stroke(20, y, RW - 20, y);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const stroke = (x0: number, y0: number, x1: number, y1: number) => {
+    const c = canvas.current?.getContext('2d');
+    if (!c || !mask.current) return;
+    c.globalCompositeOperation = 'source-over';
+    c.strokeStyle = 'rgba(30,20,22,.2)'; c.lineWidth = 34; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    c.globalCompositeOperation = 'destination-out'; // the grooves stay clean
+    c.drawImage(mask.current, 0, 0);
+    // count how much of the page has been covered
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8));
+    for (let i = 0; i <= steps; i++) {
+      const cx = Math.floor(((x0 + ((x1 - x0) * i) / steps) / RW) * GX), cy = Math.floor(((y0 + ((y1 - y0) * i) / steps) / RH) * GY);
+      if (cx >= 0 && cx < GX && cy >= 0 && cy < GY) cells.current.add(cy * GX + cx);
+    }
+    if (!finished.current && cells.current.size > GX * GY * 0.62) { finished.current = true; audio.tone(660, 1.6, 0.1); onDone(); }
+    const now = performance.now();
+    if (now - lastSound.current > 90) { lastSound.current = now; audio.noise(0.1, 0.09, 2200 + Math.random() * 1200); }
+  };
+  const pos = (e: React.PointerEvent) => {
+    const r = canvas.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * RW, y: ((e.clientY - r.top) / r.height) * RH };
+  };
+  const shadeAll = () => {
+    let y = 20, dir = 1, x = 20, n = 0;
+    const id = setInterval(() => {
+      const nx = dir > 0 ? RW - 20 : 20;
+      stroke(x, y, nx, y); x = nx; dir = -dir; y += 24; n++;
+      if (y > RH + 10 || n > 14) clearInterval(id);
+    }, 110);
+  };
   return (
-    <div className="relative h-full w-full">
-      <div className="absolute inset-0 opacity-40">{!reduced && <FaultyTerminal tint="#e3a857" scale={1.6} digitSize={1.4} timeScale={0.4} scanlineIntensity={0.6} glitchAmount={1} flickerAmount={1} curvature={0.15} brightness={0.45} mouseReact mouseStrength={0.3} pageLoadAnimation dpr={1} />}</div>
-      <div className="relative z-10 mx-auto flex min-h-full max-w-4xl flex-col justify-start gap-6 px-8 pt-2">
-        <form onSubmit={submit} className="border border-amber/40 bg-[#f1e6d6] p-6 text-[#1a1013] shadow-[0_30px_60px_rgba(0,0,0,.6)]">
-          <label htmlFor="logq" className="block text-[length:calc(20*var(--u))] tracking-[0.18em] text-[#6e5c61]">KLST NIGHT LOG &middot; SEARCH</label>
-          <div className="mt-3 flex items-center gap-4">
-            <span className="text-[length:calc(28*var(--u))]">&gt;</span>
-            <input id="logq" ref={input} value={q} onChange={(e) => { setQ(e.target.value); audio.play('typewriter', 0.25, 1.2 + Math.random() * 0.3); }} autoComplete="off" spellCheck={false} placeholder="what do you know about that night?" className="w-full bg-transparent text-[length:calc(28*var(--u))] outline-none placeholder:text-[#a99a8c]" />
-            <button type="submit" className="key key-sm">Search</button>
+    <div className="flex flex-col gap-3">
+      <div className="relative aspect-[640/300] w-full overflow-hidden bg-[#e8dcc8]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent 0 27px, rgba(18,9,12,.08) 27px 28px)' }}>
+        <canvas
+          ref={canvas} width={RW} height={RH} aria-label="A page with writing pressed into it. Drag across it to rub with a pencil."
+          className="absolute inset-0 h-full w-full touch-none"
+          onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture(e.pointerId); last.current = pos(e); }}
+          onPointerMove={(e) => { if (e.buttons !== 1 || !last.current) return; const p = pos(e); stroke(last.current.x, last.current.y, p.x, p.y); last.current = p; }}
+          onPointerUp={() => { last.current = null; }}
+        />
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        {!done && <button onClick={shadeAll} className="key key-sm">Shade the page for me</button>}
+        <p className="text-[length:calc(19*var(--u))] text-[#a99a8c]" aria-live="polite">{done ? 'Pressed into the page by the sheet above it. He wrote the way home.' : 'The paper is pressed hard. Drag across it with the side of a pencil.'}</p>
+      </div>
+    </div>
+  );
+}
+
+function NightLog() {
+  const [pg, setPg] = useState(0);
+  const [sawStub, setSawStub] = useState(false);
+  const [hint, setHint] = useState(false);
+  const routeFound = useGame((s) => s.notice.includes('route'));
+  useEffect(() => { audio.loop('room', 'fluoro', 0.35); return () => audio.stopLoop('room'); }, []);
+  useEffect(() => { const t = setTimeout(() => setHint(true), 25000); return () => clearTimeout(t); }, []);
+  const go = (n: number) => { setPg(n); audio.play('typewriter', 0.3, 0.7); if (n === 1) setSawStub(true); };
+  const pages = [
+    { no: 41, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">29.11.1975</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">Fog forecast. Transmitter steady. Nothing to report.<br />Quiet night on the lines.</p><p className="mt-6 text-right">&mdash; V.</p></>) },
+    { no: 42, stub: true, body: null },
+    { no: 43, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">1.12.1975</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">The station is off the air. Nobody has come in. I will keep the log anyway.</p><p className="mt-3 text-right">&mdash; V.</p><div className="mt-5"><RubPage done={routeFound} onDone={() => findNotice('route')} /></div></>) },
+    { no: 44, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">30.11.1992</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">She came again. Seventeen years to the minute. She asked whether the station was on the air. I did not answer.</p><p className="mt-6 text-right">&mdash; V.</p></>) },
+  ];
+  const page = pages[pg];
+  return (
+    <div className="relative mx-auto flex min-h-full max-w-[1100px] flex-col gap-5 px-6 pb-10 sm:px-10">
+      <div className="flex items-center justify-between text-[length:calc(19*var(--u))] tracking-[0.1em] text-lettering-muted">
+        <span>KLST night log &middot; 1975 &ndash; 1992</span>
+        <span aria-live="polite">Page {page.no}</span>
+      </div>
+      <div className="relative min-h-[calc(560*var(--u))] bg-[#f1e6d6] p-6 text-[#12090c] shadow-[0_30px_80px_rgba(0,0,0,.7)] sm:p-10">
+        {'stub' in page && page.stub ? (
+          <div className="relative h-full min-h-[calc(480*var(--u))]">
+            <div className="absolute inset-y-0 left-0 w-[14%] bg-[#e8dcc8]" style={{ clipPath: 'polygon(0 0, 100% 0, 78% 9%, 100% 18%, 70% 29%, 96% 41%, 74% 55%, 100% 68%, 80% 82%, 98% 100%, 0 100%)' }} />
+            <p className="absolute left-[20%] top-1/2 max-w-[60%] -translate-y-1/2 text-[length:calc(23*var(--u))] leading-9 text-[#6e5c61]">A page has been torn out here. Page 42. Only the ragged edge is left.</p>
           </div>
-        </form>
-        <div aria-live="polite" className="flex min-h-[calc(280*var(--u))] flex-col gap-3">
-          {result === 'miss' && <p className="text-[length:calc(24*var(--u))] text-ink">No entries. The log only remembers one night.</p>}
-          {result === 'hit' && ENTRIES.slice(0, n).map(([d, t]) => (
-            <motion.p key={d} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="border-l-2 border-amber/60 bg-cabinet/80 py-1.5 pl-5 text-[length:calc(21*var(--u))] leading-8">
-              <span className="block text-[length:calc(18*var(--u))] text-amber">{d}</span>{t}
-            </motion.p>
-          ))}
-          {result === 'hit' && n >= ENTRIES.length && (
-            <motion.button initial={{ opacity: 0 }} animate={{ opacity: 1 }} onClick={onLead} className="key key-go self-start">Corridor B &middot; Camera 4 &rarr;</motion.button>
-          )}
-        </div>
+        ) : page.body}
+      </div>
+      <div className="flex items-center justify-between gap-4">
+        <button onClick={() => go(Math.max(0, pg - 1))} disabled={pg === 0} className="key key-sm disabled:opacity-30">&larr; Earlier page</button>
+        <p className="text-[length:calc(19*var(--u))] text-lettering-muted" aria-live="polite">
+          {pg === 2 && !routeFound && sawStub ? 'This page is pressed hard, as if something was written on the sheet above it.' : hint && !routeFound && !sawStub ? 'Look at the page numbers.' : ''}
+        </p>
+        <button onClick={() => go(Math.min(pages.length - 1, pg + 1))} disabled={pg === pages.length - 1} className="key key-sm disabled:opacity-30">Later page &rarr;</button>
       </div>
     </div>
   );
@@ -162,6 +224,8 @@ function Camera() {
   const [t, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState<string | null>(null);
+  const [torch, setTorch] = useState(false);
+  const hasKnob = useGame((g) => g.found.includes('knob'));
   const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
   const tRef = useRef(0);
   const playingRef = useRef(true);
@@ -170,20 +234,27 @@ function Camera() {
   playingRef.current = playing;
   ptRef.current = pt;
   const W = 960, H = 540;
-  const BOY: [number, number] = [0.3, 0.52];
+  const BOY: [number, number] = [0.28, 0.56];
   const OP: [number, number] = [0.84, 0.92];
+  // the boy is small and far down the corridor; the operator is a darker shape near the end
   const figures = (time: number) => {
     const out: { id: string; x: number; y: number; h: number }[] = [];
-    if (time > BOY[0] && time < BOY[1]) { const k = (time - BOY[0]) / (BOY[1] - BOY[0]); out.push({ id: 'boy', x: 300 + k * 330, y: 400 - k * 70, h: 130 - k * 40 }); }
-    if (time > OP[0] && time < OP[1]) out.push({ id: 'op', x: 478, y: 300, h: 70 });
+    if (time > BOY[0] && time < BOY[1]) { const k = (time - BOY[0]) / (BOY[1] - BOY[0]); out.push({ id: 'boy', x: 330 + k * 230, y: 372 - k * 22, h: 96 - k * 26 }); }
+    if (time > OP[0] && time < OP[1]) out.push({ id: 'op', x: 480, y: 292, h: 58 });
     return out;
   };
   useEffect(() => { audio.loop('room', 'valve', 0.25, 0.6); return () => audio.stopLoop('room'); }, []);
   useEffect(() => {
-    const c = canvas.current!.getContext('2d')!;
+    const m = canvas.current!.getContext('2d')!;
+    // the scene is drawn at half resolution and scaled up, like a cheap camera
+    const off = document.createElement('canvas'); off.width = W / 2; off.height = H / 2;
+    const c = off.getContext('2d')!;
     const grain = makeGrain(W / 2, H / 2);
     const lines = makeScanlines(W, H);
     let raf = 0, last = performance.now(), lastUi = 0, flick = 1;
+    const lerp = (a: number, b: number, f: number) => a + (b - a) * f;
+    const poly = (pts: number[][], fill: string | CanvasGradient) => { c.fillStyle = fill; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.fill(); };
+    const depth = (d: number) => (0.86 * d) / (d + 0.45 * (1 - d)); // 0 = at the lens, 1 = the far wall
     const draw = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       if (playingRef.current) tRef.current = (tRef.current + dt / 40) % 1;
@@ -191,37 +262,86 @@ function Camera() {
       const time = tRef.current;
       const pan = Math.sin(now / 4000) * 30;
       panRef.current = pan;
-      c.fillStyle = '#0d0b0b'; c.fillRect(0, 0, W, H);
-      const vx = W / 2 + pan, vy = H * 0.42;
-      c.strokeStyle = 'rgba(200,200,190,.35)'; c.lineWidth = 1.5;
-      [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y]) => { c.beginPath(); c.moveTo(x, y); c.lineTo(vx, vy); c.stroke(); });
-      for (let k = 1; k < 10; k++) {
-        const f = Math.pow(k / 10, 1.7);
-        c.strokeStyle = `rgba(200,200,190,${0.08 + f * 0.25})`;
-        c.strokeRect(vx - vx * f, vy - vy * f, (vx + (W - vx) * f) - (vx - vx * f), (vy + (H - vy) * f) - (vy - vy * f));
-      }
-      c.fillStyle = '#050404'; c.fillRect(vx - 22, vy - 46, 44, 60);
-      c.fillStyle = 'rgba(220,220,200,.12)'; c.fillRect(vx - 150, vy - 60, 40, 110); c.fillRect(vx + 110, vy - 60, 40, 110);
-      flick = Math.random() < 0.04 ? 0.2 : Math.min(1, flick + 0.05);
-      const g = c.createRadialGradient(vx, 40, 4, vx, 40, 260); g.addColorStop(0, `rgba(230,230,210,${0.35 * flick})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
-      // the figures stand in the corridor, so they pan with it
+      flick = Math.random() < 0.03 ? 0.25 : Math.min(1, flick + 0.06);
+      c.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      c.filter = 'none';
+      c.fillStyle = '#0a0909'; c.fillRect(0, 0, W, H);
+      const vx = W / 2 + pan, vy = H * 0.43;
+      const bf = 0.86;
+      const bL = lerp(0, vx, bf), bR = lerp(W, vx, bf), bT = lerp(0, vy, bf), bB = lerp(H, vy, bf);
+      // ceiling, floor, walls, far wall
+      let g = c.createLinearGradient(0, 0, 0, vy); g.addColorStop(0, '#0b0a0a'); g.addColorStop(1, '#262523'); poly([[0, 0], [W, 0], [bR, bT], [bL, bT]], g);
+      g = c.createLinearGradient(0, vy, 0, H); g.addColorStop(0, '#2a2927'); g.addColorStop(1, '#0c0b0b'); poly([[0, H], [W, H], [bR, bB], [bL, bB]], g);
+      g = c.createLinearGradient(0, 0, bL, 0); g.addColorStop(0, '#0e0d0d'); g.addColorStop(1, '#2b2a28'); poly([[0, 0], [bL, bT], [bL, bB], [0, H]], g);
+      g = c.createLinearGradient(W, 0, bR, 0); g.addColorStop(0, '#0e0d0d'); g.addColorStop(1, '#2b2a28'); poly([[W, 0], [bR, bT], [bR, bB], [W, H]], g);
+      c.fillStyle = '#1b1a19'; c.fillRect(bL, bT, bR - bL, bB - bT);
+      c.fillStyle = '#080707'; c.fillRect(vx - 26, vy - 34, 52, bB - vy + 34); // a dark doorway at the far end
+      // doors along both walls, in perspective
+      const wall = (side: 'L' | 'R', f: number, h: number) => { const x = side === 'L' ? lerp(0, vx, f) : lerp(W, vx, f); return [x, lerp(lerp(0, vy, f), lerp(H, vy, f), h)]; };
+      (['L', 'R'] as const).forEach((side) => {
+        [[0.1, 0.27], [0.42, 0.55], [0.7, 0.78]].forEach(([d1, d2]) => {
+          const f1 = depth(d1), f2 = depth(d2);
+          poly([wall(side, f1, 0.17), wall(side, f2, 0.17), wall(side, f2, 1), wall(side, f1, 1)], '#0b0a0a');
+          const a = wall(side, f1, 0.17), b = wall(side, f2, 0.17), cc = wall(side, f2, 1), d = wall(side, f1, 1);
+          c.strokeStyle = 'rgba(200,200,190,.2)'; c.lineWidth = 2; c.beginPath(); c.moveTo(d[0], d[1]); c.lineTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(cc[0], cc[1]); c.stroke();
+          poly([wall(side, lerp(f1, f2, 0.3), 0.3), wall(side, lerp(f1, f2, 0.7), 0.3), wall(side, lerp(f1, f2, 0.7), 0.5), wall(side, lerp(f1, f2, 0.3), 0.5)], 'rgba(150,165,150,.10)');
+        });
+        const s0 = wall(side, 0, 0.9), s1 = wall(side, bf, 0.9);
+        c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.stroke();
+      });
+      // ceiling lights, with a glow and a streak of reflection on the floor
+      [0.08, 0.3, 0.52, 0.72].forEach((d, i) => {
+        const f1 = depth(d), f2 = depth(d + 0.05);
+        const ceil = (f: number, u: number) => [lerp(lerp(0, vx, f), lerp(W, vx, f), u), lerp(0, vy, f)];
+        const a = i === 1 ? flick : 1;
+        poly([ceil(f1, 0.38), ceil(f1, 0.62), ceil(f2, 0.62), ceil(f2, 0.38)], `rgba(238,238,218,${0.85 * a})`);
+        const [cx, cy] = ceil((f1 + f2) / 2, 0.5);
+        const gl = c.createRadialGradient(cx, cy, 2, cx, cy, 220 * (1 - f1)); gl.addColorStop(0, `rgba(235,235,215,${0.32 * a})`); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = gl; c.fillRect(0, 0, W, H);
+        const fl = (f: number, u: number) => [lerp(lerp(0, vx, f), lerp(W, vx, f), u), lerp(H, vy, f)];
+        poly([fl(f1, 0.42), fl(f1, 0.58), fl(f1 * 0.4, 0.6), fl(f1 * 0.4, 0.4)], `rgba(220,220,200,${0.06 * a})`);
+      });
+      const haze = c.createRadialGradient(vx, vy, 10, vx, vy, 340); haze.addColorStop(0, 'rgba(150,150,140,.2)'); haze.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = haze; c.fillRect(0, 0, W, H);
+      // the figures stand in the corridor, so they pan with it: soft dark shapes, nothing highlighted
       figures(time).forEach((f) => {
         const fx = f.x + pan;
-        c.fillStyle = f.id === 'boy' ? 'rgba(15,12,12,.95)' : 'rgba(150,150,140,.45)';
-        c.beginPath(); c.arc(fx, f.y - f.h * 0.86, f.h * 0.11, 0, Math.PI * 2); c.fill();
-        c.fillRect(fx - f.h * 0.13, f.y - f.h * 0.74, f.h * 0.26, f.h * 0.5);
-        c.fillRect(fx - f.h * 0.1, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26); c.fillRect(fx + f.h * 0.02, f.y - f.h * 0.26, f.h * 0.08, f.h * 0.26);
+        c.filter = 'blur(2px)';
+        c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(fx, f.y + 3, f.h * 0.28, f.h * 0.06, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = f.id === 'boy' ? 'rgba(10,9,9,.9)' : 'rgba(10,9,9,.75)';
+        c.beginPath(); c.arc(fx, f.y - f.h * 0.88, f.h * 0.1, 0, Math.PI * 2); c.fill();
+        poly([[fx - f.h * 0.15, f.y - f.h * 0.76], [fx + f.h * 0.15, f.y - f.h * 0.76], [fx + f.h * 0.12, f.y - f.h * 0.34], [fx - f.h * 0.12, f.y - f.h * 0.34]], c.fillStyle);
+        c.fillRect(fx - f.h * 0.11, f.y - f.h * 0.34, f.h * 0.09, f.h * 0.34); c.fillRect(fx + f.h * 0.02, f.y - f.h * 0.34, f.h * 0.09, f.h * 0.34);
+        c.fillRect(fx + f.h * 0.14, f.y - f.h * 0.72, f.h * 0.06, f.h * 0.32); // the arm that holds the torch
+        c.filter = 'none';
       });
-      c.drawImage(grain[(Math.random() * grain.length) | 0], (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, W + 20, H + 20);
-      c.drawImage(lines, 0, 0);
+      // back to the real canvas: scale up, then the camera's own faults
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.imageSmoothingEnabled = true;
+      m.drawImage(off, 0, 0, W, H);
+      if (Math.random() < 0.012) { const y0 = Math.random() * H, hh = 8 + Math.random() * 28; m.drawImage(canvas.current!, 0, y0, W, hh, (Math.random() - 0.5) * 36, y0, W, hh); } // tape tracking glitch
+      m.drawImage(grain[(Math.random() * grain.length) | 0], (Math.random() - 0.5) * 20, (Math.random() - 0.5) * 20, W + 20, H + 20);
+      m.drawImage(lines, 0, 0);
+      const vg = m.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.85); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)');
+      m.fillStyle = vg; m.fillRect(0, 0, W, H);
       const bar = ((now / 12) % (H + 120)) - 60;
-      c.fillStyle = 'rgba(230,230,210,.07)'; c.fillRect(0, bar - 40, W, 80);
+      m.fillStyle = 'rgba(230,230,210,.05)'; m.fillRect(0, bar - 40, W, 80);
+      // the lens: magnifies the picture, and only here does the torch show
       const p = ptRef.current, l = lens.current?.getContext('2d');
       if (p && l) {
         l.clearRect(0, 0, 220, 220);
         l.save(); l.beginPath(); l.arc(110, 110, 108, 0, Math.PI * 2); l.clip();
         l.drawImage(canvas.current!, p.x - 44, p.y - 44, 88, 88, 0, 0, 220, 220);
+        const boy = figures(time).find((f) => f.id === 'boy');
+        if (boy) {
+          const tx = boy.x + pan + boy.h * 0.2, ty = boy.y - boy.h * 0.42;
+          if (Math.abs(tx - p.x) < 52 && Math.abs(ty - p.y) < 52) {
+            const lx = (tx - (p.x - 44)) * 2.5, ly = (ty - (p.y - 44)) * 2.5, pulse = 0.75 + 0.25 * Math.sin(now / 180);
+            const gl = l.createRadialGradient(lx, ly, 1, lx, ly, 20); gl.addColorStop(0, `rgba(255,92,97,${0.6 * pulse})`); gl.addColorStop(1, 'rgba(255,92,97,0)');
+            l.fillStyle = gl; l.fillRect(lx - 22, ly - 22, 44, 44);
+            l.fillStyle = `rgba(255,140,142,${0.95 * pulse})`; l.beginPath(); l.arc(lx, ly, 3.2, 0, Math.PI * 2); l.fill();
+          }
+        }
         l.restore();
       }
       raf = requestAnimationFrame(draw);
@@ -236,6 +356,11 @@ function Camera() {
   const click = (e: React.PointerEvent) => {
     const p = toCanvas(e);
     setPt(p);
+    const boy = figures(tRef.current).find((f) => f.id === 'boy');
+    if (boy) {
+      const tx = boy.x + panRef.current + boy.h * 0.2, ty = boy.y - boy.h * 0.42;
+      if (Math.hypot(p.x - tx, p.y - ty) < 14) { setPlaying(false); setSeen('torch'); setTorch(true); audio.play('heartbeat', 0.7); audio.tone(520, 1.2, 0.08); return; }
+    }
     const hit = figures(tRef.current).find((f) => { const fx = f.x + panRef.current; return Math.abs(p.x - fx) < f.h * 0.3 && p.y > f.y - f.h && p.y < f.y + 10; });
     if (hit) { setPlaying(false); setSeen(hit.id); audio.play('heartbeat', 0.7); audio.play('glitch', 0.4); }
   };
@@ -243,22 +368,29 @@ function Camera() {
   const stamp = (v: number) => { const s = Math.floor(2 * 3600 + 14 * 60 + v * 600); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   return (
     <div className="relative grid w-full place-items-start justify-center px-6 pb-10">
-      <div className="flex w-full max-w-6xl flex-col gap-5">
-        <div className="relative overflow-hidden rounded-[calc(18*var(--u))] border-[calc(10*var(--u))] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
-          <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video max-h-[62vh] w-full touch-none grayscale pointer-fine:cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
+      <div className="flex w-full max-w-[1480px] flex-col gap-5">
+        <div className="relative mx-auto w-[min(100%,calc(62vh*1.7778))] overflow-hidden rounded-[calc(18*var(--u))] border-[calc(10*var(--u))] border-[#1a1314] shadow-[0_0_0_2px_#3d2c31,0_30px_80px_rgba(0,0,0,.7)]">
+          <canvas ref={canvas} width={W} height={H} onPointerMove={(e) => setPt(toCanvas(e))} onPointerLeave={() => setPt(null)} onPointerDown={click} className="block aspect-video w-full touch-none pointer-fine:cursor-none" aria-label="Security footage of corridor B. Scrub the tape and look closely." />
           <div className="pointer-events-none absolute left-5 top-4 text-[length:calc(20*var(--u))] tracking-[0.15em] text-lettering"><span className="blink-rec text-ink">&#9679;</span> REC &middot; CAM 4 &middot; CORRIDOR B</div>
           <div className="pointer-events-none absolute right-5 top-4 text-[length:calc(20*var(--u))] tracking-[0.15em] text-amber">30.11.1975 &middot; {stamp(t)}</div>
-          {pt && <canvas ref={lens} width={220} height={220} className="pointer-events-none absolute aspect-square w-[min(220px,32vw)] rounded-full border-2 border-lettering/70 grayscale shadow-[0_0_30px_rgba(0,0,0,.8)]" style={{ left: (pt.x / W) * 100 + '%', top: (pt.y / H) * 100 + '%', transform: 'translate(-50%,-50%)' }} />}
+          {torch && !hasKnob && (
+            <HiddenItem id="knob" className="hint-pulse absolute left-[62%] top-[84%] h-[9%] w-[6%] rounded-full" label="Something metal glints on the floor where the boy stood. Pick it up." />
+          )}
+          {pt && <canvas ref={lens} width={220} height={220} className="pointer-events-none absolute aspect-square w-[min(220px,32vw)] rounded-full border-2 border-lettering/70 shadow-[0_0_30px_rgba(0,0,0,.8)]" style={{ left: (pt.x / W) * 100 + '%', top: (pt.y / H) * 100 + '%', transform: 'translate(-50%,-50%)' }} />}
         </div>
         <div className="flex items-center gap-5">
           <button onClick={() => setPlaying((p) => !p)} className="key key-sm w-40">{playing ? 'Pause' : 'Play'}</button>
-          <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); scrub(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape" className="h-2 flex-1 accent-[#ff5c61]" />
+          <div className="relative flex-1">
+            <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { setPlaying(false); scrub(Number(e.target.value) / 1000); audio.play('click', 0.1, 1.6); }} aria-label="Scrub the tape. Movement is marked on the bar." className="relative z-10 h-2 w-full accent-[#ff5c61]" />
+            {([[0.28, 0.56], [0.84, 0.92]] as const).map(([a, b]) => <span key={a} aria-hidden className="absolute -top-3 h-2 border-x border-t border-ink/70" style={{ left: `${a * 100}%`, width: `${(b - a) * 100}%` }} />)}
+          </div>
           <span className="w-40 text-right text-[length:calc(20*var(--u))] text-amber">{stamp(t)}</span>
         </div>
         <div aria-live="polite" className="min-h-[calc(90*var(--u))] text-[length:calc(24*var(--u))] leading-10">
-          {seen === 'boy' && <p>A boy, maybe twelve, looking straight into the camera. <span className="text-amber">He stood there, perfectly still, until the tape ran out.</span></p>}
+          {seen === 'torch' && <p>A boy of about twelve, holding a red torch, looking straight into the camera. <span className="text-lettering-muted">{hasKnob ? 'You have the knob from the floor where he stood.' : 'Something small and metal glints on the floor where he stood.'}</span></p>}
+          {seen === 'boy' && <p>A small figure stands in the corridor, too far away and too dark to make out. <span className="text-lettering-muted">Look closer with the lens.</span></p>}
           {seen === 'op' && <p className="text-ink">The night operator, at the end of the corridor. He is walking toward the boy.</p>}
-          {!seen && <p className="text-lettering-muted">The tape runs ten minutes. Look closely.</p>}
+          {!seen && <p className="text-lettering-muted">The tape runs ten minutes. The marks above the bar show where something moves. Pause there and move the lens over anything that does not belong.</p>}
         </div>
       </div>
     </div>
@@ -299,14 +431,14 @@ function Missing() {
   }, [path]);
   return (
     <div className="relative grid h-full w-full place-items-center px-8">
-      <div className="grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[calc(440*var(--u))_1fr]">
+      <div className="grid w-full max-w-[1480px] items-center gap-12 lg:grid-cols-[calc(440*var(--u))_1fr]">
         <div className="relative mx-auto aspect-[3/4] w-[min(440px,80vw)] shadow-[0_30px_80px_rgba(0,0,0,.7)]">
           {items && <MorphSlider items={items} autoplay autoplayDelay={4200} loop showControls={false} showIndicators={false} showCaptions={false} intensity={0.8} radius={0} />}
         </div>
         <div className="flex flex-col gap-6 text-[length:calc(24*var(--u))] leading-10">
           <p className="text-lettering-muted">Every year someone puts up a new poster on the station door.</p>
-          <p>This year, the face is gone. The name is <span className="text-ink">yours</span>.</p>
-          <p className="text-amber">He waited, perfectly still, for someone to find him.</p>
+          <p>This year the face is gone, and the name is <span className="text-ink">yours</span>.</p>
+          <p className="text-lettering-muted">Everyone stuck behind Ansel&rsquo;s request is stuck with him. Finish the notice and the line moves.</p>
         </div>
       </div>
     </div>
@@ -314,23 +446,32 @@ function Missing() {
 }
 
 /* ---------- 2043: only the patient see it ---------- */
+const DECOYS = ['The floor creaks behind you.', 'Someone says your name.', 'Something taps on the glass.', 'The light flickers. Do not look.'];
 function Still() {
   const reduced = useReducedMotion();
   const [still, setStill] = useState(0);
   const [caught, setCaught] = useState(false);
+  const [decoy, setDecoy] = useState<string | null>(null);
   const has = useGame((s) => s.found.includes('crystal'));
-  const need = 5;
+  const need = 12;
   useEffect(() => {
     audio.loop('room', 'heartbeat', 0.4, 0.8);
     let t = Date.now(), done = false;
     const reset = () => {
       if (done) return;
-      if (Date.now() - t > 800) { setCaught(true); audio.play('glitch', 0.4); setTimeout(() => setCaught(false), 900); }
+      if (Date.now() - t > 1500) { setCaught(true); audio.play('glitch', 0.4); setTimeout(() => setCaught(false), 1100); }
       t = Date.now(); setStill(0);
     };
     addEventListener('pointermove', reset); addEventListener('keydown', reset); addEventListener('touchstart', reset);
-    const id = setInterval(() => { const s = (Date.now() - t) / 1000; setStill(s); if (s >= need) done = true; }, 100);
-    return () => { audio.stopLoop('room'); clearInterval(id); removeEventListener('pointermove', reset); removeEventListener('keydown', reset); removeEventListener('touchstart', reset); };
+    const id = setInterval(() => { const s = (Date.now() - t) / 1000; setStill(s); if (s >= need && !done) { done = true; audio.tone(440, 2.2, 0.1); } }, 100);
+    // decoys try to make you move
+    const lure = setInterval(() => {
+      if (done) return;
+      setDecoy(DECOYS[Math.floor(Math.random() * DECOYS.length)]);
+      audio.play(Math.random() < 0.5 ? 'whispers' : 'flicker', 0.3, 0.9);
+      setTimeout(() => setDecoy(null), 1600);
+    }, 3400);
+    return () => { audio.stopLoop('room'); clearInterval(id); clearInterval(lure); removeEventListener('pointermove', reset); removeEventListener('keydown', reset); removeEventListener('touchstart', reset); };
   }, []);
   const formed = still >= need;
   const p = Math.min(1, still / need);
@@ -340,7 +481,7 @@ function Still() {
         {formed && !reduced && <ParticleText text="STILL BROADCASTING" color="#f1e6d6" highlightColor="#ff5c61" fontFamily="Major Mono Display, monospace" fontSize="7vw" particleSize={1.8} intro="gather" gatherDuration={2.4} idleDrift={0.2} style={{ minHeight: 0 }} />}
         {formed && reduced && <p className="text-center text-5xl">STILL BROADCASTING</p>}
       </div>
-      <div className="relative z-10 mt-40 flex flex-col items-center gap-6 text-center">
+      <div className="relative z-10 mt-40 flex flex-col items-center gap-6 px-6 text-center">
         {!formed && (
           <svg width="200" height="200" viewBox="0 0 100 100" aria-hidden>
             <circle cx="50" cy="50" r="44" fill="none" stroke="#3d2c31" strokeWidth="3" />
@@ -348,8 +489,8 @@ function Still() {
           </svg>
         )}
         {formed && !has && <HiddenItem id="crystal" className="hint-pulse h-32 w-32 rounded-full" label="A quartz crystal formed in the dark. Pick it up." />}
-        <p className={`text-[length:calc(24*var(--u))] ${caught ? 'text-ink' : 'text-lettering-muted'}`} aria-live="polite">
-          {caught ? 'It saw you move.' : formed ? (has ? 'It is still broadcasting. It always will be.' : 'Something formed in the dark.') : 'Something only forms if you are completely still.'}
+        <p className={`min-h-[2.5em] max-w-xl text-[length:calc(24*var(--u))] leading-9 ${caught ? 'text-ink' : decoy ? 'text-lettering' : 'text-lettering-muted'}`} aria-live="polite">
+          {caught ? 'It saw you move. Start again.' : formed ? (has ? 'It is still broadcasting. Ansel, if you can hear this: it will be on the air at seventeen seventeen.' : 'Something formed in the dark.') : decoy ?? 'Put your hands down. Do not touch the mouse or the keyboard for twelve seconds. Something forms only for those who are completely still.'}
         </p>
       </div>
     </div>
@@ -370,7 +511,7 @@ function RoomOverlay() {
   }, [open]);
   const views = useMemo(() => ({
     1975: () => <Studio />,
-    1992: () => <NightLog onLead={() => { audio.play('glitch', 0.5); visitRoom(2009); }} />,
+    1992: () => <NightLog />,
     2009: () => <Camera />,
     2026: () => <Missing />,
     2043: () => <Still />,
@@ -381,8 +522,8 @@ function RoomOverlay() {
         <motion.div key={open} role="dialog" aria-modal="true" aria-label={`${open}: ${ROOM_INFO[open].title}`} initial={{ opacity: 0, filter: 'blur(14px) brightness(.2)' }} animate={{ opacity: 1, filter: 'blur(0px) brightness(1)' }} exit={{ opacity: 0 }} transition={{ duration: 1 }} className="fixed inset-0 z-[55] overflow-hidden bg-cabinet pt-36">
           <div className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-6 px-8 pt-6">
             <div>
-              <span className="f-display text-5xl text-amber">{open}</span>
-              <span className="ml-5 text-[length:calc(24*var(--u))] tracking-[0.15em]">{ROOM_INFO[open].title.toUpperCase()}</span>
+              <span className="f-display text-5xl text-lettering">{open}</span>
+              <span className="ml-5 text-[length:calc(24*var(--u))] tracking-[0.1em]">{ROOM_INFO[open].title}</span>
               <p className="mt-1 text-[length:calc(20*var(--u))] text-lettering-muted">{ROOM_INFO[open].line}</p>
             </div>
             <button autoFocus onClick={close} className="key key-sm">Leave the room</button>
@@ -394,39 +535,53 @@ function RoomOverlay() {
   );
 }
 
-/** Scene 3: five years of the search for the boy. Each photograph is a door. */
+/** Chapter 3: five years of the search, laid along a timeline. Each photograph is a door. */
 export function Archive() {
   const [ref, near] = useNear<HTMLElement>('10% 0px');
   const reduced = useReducedMotion();
   const visited = useGame((s) => s.rooms);
   const found = useGame((s) => s.found);
+    const [size, setSize] = useState({ w: 248, h: 330 });
   const enter = (y: Room) => { audio.play('glitch', 0.5); audio.play('tvoff', 0.3, 0.6, true); history.replaceState(null, '', `#${y}`); visitRoom(y); };
-  const glow: Partial<Record<Room, boolean>> = { 1975: found.includes('valve') && !found.includes('grille'), 2043: found.includes('grille') && !found.includes('crystal') };
+  const glow: Partial<Record<Room, boolean>> = { 1975: found.includes('valve') && !found.includes('grille'), 2009: found.includes('grille') && !found.includes('knob'), 2043: found.includes('knob') && !found.includes('crystal') };
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const measure = () => { const c = list.current?.querySelector<HTMLElement>('[data-card]'); if (c) setSize({ w: Math.round(c.clientWidth), h: Math.round(c.clientHeight) }); };
+    measure();
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  }, []);
   return (
-    <section ref={ref} id="archive" aria-labelledby="archive-title" className="relative px-6 py-32 sm:px-10 lg:px-[6vw]">
-      <div className="mx-auto flex max-w-7xl flex-col gap-14">
-        <header className="flex flex-col gap-5">
-          <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-amber">III &middot; THE ARCHIVE</p>
-          <h2 id="archive-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">the search for him</h2>
-          <p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Five years of looking for the boy. Every photograph is a door. {visited.length}/5 entered.</p>
+    <section ref={ref} id="archive" aria-labelledby="archive-title" className="relative py-28">
+      <div className="wrap flex flex-col gap-14">
+        <header className="flex flex-col gap-4">
+          <p className="text-[length:calc(19*var(--u))] tracking-[0.14em] text-amber">Chapter 3 &middot; The search</p>
+          <h2 id="archive-title" className="f-display text-[clamp(46px,6.6vw,108px)] leading-tight"><BlurIn text="five years of looking" /></h2>
+          <Reveal delay={0.15}><p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Every photograph is a door into one place the station remembers. Each room has something that only shows to someone who looks properly. {visited.length} of 5 entered.</p></Reveal>
         </header>
-        <ul className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-          {ROOMS.map((y, i) => (
-            <li key={y} className={i % 2 ? 'lg:translate-y-16' : ''}>
-              <button onClick={() => enter(y)} className="group flex w-full flex-col items-center gap-3 text-center" aria-label={`Enter ${y}: ${ROOM_INFO[y].title}`}>
-                <div className={`relative h-[calc(330*var(--u))] w-[calc(248*var(--u))] ${glow[y] ? 'hint-pulse' : ''}`}>
-                  {near && !reduced ? <DecayCard image={ROOM_INFO[y].cover} width={248} height={330} intensity={0.9} radius={0} /> : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={ROOM_INFO[y].cover} alt="" width={248} height={330} className="h-full w-full object-cover" />
-                  )}
-                  <span className="key key-sm pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 transition group-hover:opacity-100">{visited.includes(y) ? 'Return' : 'Enter'}</span>
-                </div>
-                <span className="f-display text-3xl text-amber">{y}</span>
-                <span className="text-[length:calc(22*var(--u))] text-lettering">{ROOM_INFO[y].title}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="relative">
+          <div aria-hidden className="absolute inset-x-0 top-[calc(100%-70px)] hidden h-px bg-hairline lg:block" />
+          <ul ref={list} className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-3 lg:grid-cols-5">
+            {ROOMS.map((y, i) => (
+              <Reveal as="li" key={y} delay={i * 0.12} className={i % 2 ? 'lg:translate-y-14' : ''}>
+                <button
+                  onClick={() => enter(y)}
+                  className="group flex w-full flex-col items-center gap-4 text-center" aria-label={`Enter ${y}: ${ROOM_INFO[y].title}`}
+                >
+                  <div data-card className={`relative aspect-[3/4] w-full overflow-hidden ${glow[y] ? 'hint-pulse' : ''}`}>
+                    {near && !reduced ? <DecayCard image={ROOM_INFO[y].cover} width={size.w} height={size.h} intensity={0.9} radius={0} /> : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={ROOM_INFO[y].cover} alt="" className="h-full w-full object-cover" />
+                    )}
+                    {visited.includes(y) && <span className="absolute left-2 top-2 text-[length:calc(15*var(--u))] tracking-[0.1em] text-phosphor">entered</span>}
+                  </div>
+                  <span className="f-display text-3xl text-lettering">{y}</span>
+                  <span className="text-[length:calc(21*var(--u))] text-lettering-muted">{ROOM_INFO[y].title}</span>
+                </button>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
       </div>
       <RoomOverlay />
     </section>

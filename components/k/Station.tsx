@@ -7,9 +7,8 @@ import { Noise } from './effects';
 import { useReducedMotion } from '@/lib/hooks';
 import { Chrome } from './Chrome';
 import { Smoke } from './Smoke';
-import { Reticle } from './Reticle';
 import { Gate } from './Gate';
-import { Receiver } from './Receiver';
+import { Receiver } from './Switchboard';
 import { Call } from './Call';
 import { Archive } from './Archive';
 import { Corridor } from './Corridor';
@@ -83,7 +82,6 @@ export function Station() {
     <>
       <Smoke />
       {!reduced && <Noise opacity={0.06} fps={16} scanlines={0.12} flicker={0.04} fixed zIndex={1} blendMode="screen" />}
-      <Reticle />
       <Eyes count={Math.min(7, depth + loop)} />
       <Chrome />
       <main id="main" className="relative z-[2]">

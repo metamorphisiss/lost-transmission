@@ -10,8 +10,8 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 function edgeSpot(): { x: number; y: number } {
   const w = window.innerWidth, h = window.innerHeight;
   const side = Math.floor(Math.random() * 4);
-  if (side === 0) return { x: rand(24, w * 0.22), y: rand(80, h - 120) };
-  if (side === 1) return { x: rand(w * 0.78, w - 90), y: rand(80, h - 120) };
+  if (side === 0) return { x: rand(24, w * 0.08), y: rand(80, h - 120) };
+  if (side === 1) return { x: rand(w * 0.92 - 60, w - 90), y: rand(80, h - 120) };
   if (side === 2) return { x: rand(40, w - 120), y: rand(70, h * 0.18) };
   return { x: rand(40, w - 120), y: rand(h * 0.8, h - 90) };
 }
@@ -79,7 +79,7 @@ export function Eyes({ count }: { count: number }) {
   }, [reduced]);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       {pairs.map((p) => (
         <svg
           key={p.id}

@@ -8,11 +8,11 @@
   --color-lettering-muted: #a99a8c;
   --color-ink: #ff5c61;
   --color-phosphor: #9dff7a;
-  --color-amber: #e3a857;
+  --color-amber: #cdbba4;
   --color-static: #6e5c61;
   --font-sans: "Jost Variable", "Jost", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --font-slip: "Major Mono Display", ui-monospace, monospace;
+  --font-slip: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --ease-dark: cubic-bezier(.455, .03, .515, .955);
   --ease-scene: cubic-bezier(.65, 0, .35, 1);
 }
@@ -50,7 +50,26 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .glitch-out { animation: glitchout .9s steps(6) forwards; }
 @keyframes glitchout { 0% { opacity: 0; clip-path: inset(40% 0 40% 0) } 30% { opacity: 1; clip-path: inset(10% 0 60% 0) } 60% { clip-path: inset(0 0 0 0) } 100% { opacity: 1 } }
 
+/* wide, calm column: DARK-style generous margins, never a narrow strip on big screens */
+.wrap { width: 100%; max-width: 1680px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 96px); }
+
+/* ---------- carrier-lock loader (home only) ---------- */
+.boot { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 22px; background: var(--color-cabinet); animation: bootout .45s ease 1.55s forwards; }
+.boot-skip .boot { display: none; }
+.boot-scale { width: min(640px, 82vw); overflow: visible; }
+.boot-ticks { opacity: 0; animation: bootfade .5s ease .1s forwards; }
+.boot-needle { animation: bootsweep 1s cubic-bezier(.7,0,.2,1) .35s both; }
+.boot-lock { opacity: 0; animation: bootfade .3s ease 1.25s forwards; }
+.boot-text { font-family: var(--font-mono); font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--color-lettering-muted); opacity: 0; animation: bootfade .4s ease 1.05s forwards; }
+@keyframes bootfade { to { opacity: 1; } }
+@keyframes bootsweep { from { transform: translateX(560px); } 70% { transform: translateX(-6px); } to { transform: translateX(0); } }
+@keyframes bootout { to { opacity: 0; visibility: hidden; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .boot { animation: bootout .01s ease .35s forwards !important; }
+  .boot-ticks, .boot-text, .boot-lock { opacity: 1; animation: none !important; }
+  .boot-needle { animation: none !important; }
+
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .drift, .ringing, .scroll-hint { animation: none !important; }
 }

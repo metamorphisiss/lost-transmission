@@ -51,7 +51,10 @@ export function Smoke() {
     const onMove = (e: PointerEvent) => { mx = e.clientX / innerWidth; my = 1 - e.clientY / innerHeight; };
     addEventListener('pointermove', onMove);
     const t0 = performance.now();
-    const draw = () => {
+    let lastDraw = 0;
+    const draw = (now = 0) => {
+      if (now - lastDraw < 33 && lastDraw) { raf = requestAnimationFrame(draw); return; } // ~30 fps is plenty for smoke
+      lastDraw = now;
       stir += (Math.abs(scrollY - lastY) * 0.01 - stir) * 0.05 + 0.0005;
       lastY = scrollY;
       gl.uniform2f(uR, c.width, c.height);
@@ -62,7 +65,7 @@ export function Smoke() {
       if (!reduced && !document.hidden) raf = requestAnimationFrame(draw);
       else if (!reduced) setTimeout(() => { raf = requestAnimationFrame(draw); }, 500);
     };
-    draw();
+    raf = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', resize); removeEventListener('pointermove', onMove); };
   }, [reduced]);
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />;

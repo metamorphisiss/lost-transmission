@@ -1,4 +1,5 @@
 'use client';
+import { BlurIn } from '@/components/chrome/BlurIn';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audio } from '@/lib/audio';
 import { findItem, useGame } from '@/lib/game';
@@ -7,29 +8,44 @@ import { GridScan } from './effects';
 
 const HOLD_MS = 2200;
 
+// One pointer listener for every pair of eyes, run once per frame, instead of thirty separate ones.
+const eyeHandlers = new Set<(x: number, y: number) => void>();
+let eyePt = { x: 0, y: 0 }, eyeRaf = 0, eyeBound = false;
+function onEyeMove(e: PointerEvent) {
+  eyePt = { x: e.clientX, y: e.clientY };
+  if (!eyeRaf) eyeRaf = requestAnimationFrame(() => { eyeRaf = 0; eyeHandlers.forEach((h) => h(eyePt.x, eyePt.y)); });
+}
+function subscribeEyes(h: (x: number, y: number) => void) {
+  eyeHandlers.add(h);
+  if (!eyeBound) { addEventListener('pointermove', onEyeMove); eyeBound = true; }
+  return () => { eyeHandlers.delete(h); if (!eyeHandlers.size) { removeEventListener('pointermove', onEyeMove); eyeBound = false; } };
+}
+
 /** A pair of eyes in the wall. They all look the same; only one never blinks. */
-function WallEyes({ x, y, scale, magic }: { x: number; y: number; scale: number; magic: boolean }) {
+function WallEyes({ x, y, scale, magic, active }: { x: number; y: number; scale: number; magic: boolean; active: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [shut, setShut] = useState(false);
   const [hold, setHold] = useState(0);
   const [plucked, setPlucked] = useState(false);
   const has = useGame((s) => s.found.includes('eye'));
+  const delivered = useGame((s) => s.delivered);
   const holdRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const move = (e: PointerEvent) => {
+    if (!active) return;
+    const move = (px: number, py: number) => {
       const r = ref.current?.getBoundingClientRect();
-      if (!r) return;
+      if (!r || r.bottom < 0 || r.top > innerHeight) return;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      if (!magic) setShut(Math.hypot(e.clientX - cx, e.clientY - cy) < 150);
-      const a = Math.atan2(e.clientY - cy, e.clientX - cx);
+      if (!magic) setShut(Math.hypot(px - cx, py - cy) < 150);
+      const a = Math.atan2(py - cy, px - cx);
       ref.current?.querySelectorAll<SVGGElement>('[data-pupil]').forEach((p) => p.setAttribute('transform', `translate(${Math.cos(a) * 4} ${Math.sin(a) * 2.5})`));
     };
-    addEventListener('pointermove', move);
+    const unsub = subscribeEyes(move);
     // the others blink on their own, out of sync
     const blink = magic ? null : setInterval(() => { setShut(true); setTimeout(() => setShut(false), 160); }, 3000 + Math.random() * 6000);
-    return () => { removeEventListener('pointermove', move); if (blink) clearInterval(blink); };
-  }, [magic]);
+    return () => { unsub(); if (blink) clearInterval(blink); };
+  }, [magic, active]);
 
   const start = () => {
     if (!magic || holdRef.current) return;
@@ -74,7 +90,7 @@ function WallEyes({ x, y, scale, magic }: { x: number; y: number; scale: number;
     <div
       ref={ref}
       className={`absolute transition-[transform,opacity] ${plucked ? 'duration-700' : 'duration-150'}`}
-      style={{ left: `${x}%`, top: `${y}%`, width: 90 * scale, height: 30 * scale, opacity: plucked ? 0 : 0.55 + scale * 0.25, transform: plucked ? 'translate(0,-120px) scale(2.4)' : `scaleY(${shut ? 0.05 : 1})` }}
+      style={{ left: `${x}%`, top: `${y}%`, width: 90 * scale, height: 30 * scale, opacity: plucked ? 0 : 0.55 + scale * 0.25, transform: plucked ? 'translate(0,-120px) scale(2.4)' : `scaleY(${shut || delivered ? 0.05 : 1})` }}
     >
       {magic ? (
         <button
@@ -118,7 +134,9 @@ export function Corridor() {
       if (x > 24 && x < 70 && y > 40) continue;
       if (out.some((o) => Math.abs(o.x - x) < 7 && Math.abs(o.y - y) < 5)) continue;
       const edge = Math.abs(x - 47) / 47; // nearer the walls = nearer to you = bigger
-      out.push({ x, y, scale: 0.45 + edge * 0.9 });
+      // rounded so the server and the browser print identical style strings
+      const r = (v: number) => Math.round(v * 100) / 100;
+      out.push({ x: r(x), y: r(y), scale: r(0.45 + edge * 0.9) });
     }
     return out;
   }, []);
@@ -137,15 +155,18 @@ export function Corridor() {
   }, [ref]);
 
   return (
-    <section ref={ref} id="corridor" aria-labelledby="corridor-title" className={`relative h-[150dvh] overflow-hidden ${shaking && !reduced ? 'shake' : ''}`}>
+    <section ref={ref} id="corridor" aria-labelledby="corridor-title" className={`relative h-[150dvh] overflow-clip ${shaking && !reduced ? 'shake' : ''}`}>
+      {/* the tunnel only needs one screen of height: pinned, so its far wall stays short instead of stretching over the whole 150% section */}
       <div aria-hidden className="absolute inset-0">
+        <div className="sticky top-0 h-dvh">
         {near && !reduced && <GridScan linesColor="#3d2c31" scanColor="#ff5c61" cells={16} lineStyle="dotted" depth={1.2} depthFade={0.85} scanDirection="forward" scanDuration={4} trail={0.6} glow={0.7} autoScan interactive enableWebcam={false} dpr={1} />}
+        </div>
       </div>
-      <div className="absolute inset-0">{eyes.map((e, i) => <WallEyes key={i} {...e} magic={i === magicIdx} />)}</div>
+      <div className="absolute inset-0">{eyes.map((e, i) => <WallEyes key={i} {...e} magic={i === magicIdx} active={near} />)}</div>
       <div className="pointer-events-none relative z-10 flex h-[100dvh] flex-col items-center justify-end gap-5 px-6 pb-32 text-center">
-        <p className="text-[length:calc(20*var(--u))] tracking-[0.2em] text-amber">IV &middot; THE CORRIDOR</p>
-        <h2 id="corridor-title" className="f-display text-[clamp(30px,4.4vw,68px)] leading-tight">the walls are listening</h2>
-        <p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">Every eye in the wall blinks. Except one. When you find it, don&rsquo;t let go.</p>
+        <p className="text-[length:calc(19*var(--u))] tracking-[0.14em] text-amber">Chapter 4 &middot; The wall</p>
+        <h2 id="corridor-title" className="f-display text-[clamp(46px,6.6vw,108px)] leading-tight"><BlurIn text="the walls are listening" /></h2>
+        <p className="max-w-2xl text-[length:calc(22*var(--u))] leading-9 text-lettering-muted">These are everyone who was ever lost here, still waiting for their request. Every pair blinks. Except one. When you find it, press and hold, and don&rsquo;t let go.</p>
       </div>
     </section>
   );

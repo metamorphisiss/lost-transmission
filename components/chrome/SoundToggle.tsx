@@ -20,10 +20,10 @@ export function SoundToggle({ showHint = false }: { showHint?: boolean }) {
     <div className="flex items-center gap-3">
       <Switch id="sound" checked={on} onCheckedChange={toggle} aria-describedby={showHint ? 'sound-hint' : undefined} />
       <label htmlFor="sound" className="label cursor-pointer text-lettering-muted">
-        {on ? 'Sound on' : 'Sound off'}
+        {on ? 'Speaker on' : 'Speaker off'}
       </label>
       {showHint && !on && (
-        <span id="sound-hint" className="label hidden text-amber sm:inline">Turn sound on for the full transmission</span>
+        <span id="sound-hint" className="label hidden text-amber sm:inline">Turn the speaker on for the full transmission</span>
       )}
     </div>
   );

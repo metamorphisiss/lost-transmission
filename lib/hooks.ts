@@ -38,7 +38,7 @@ export function usePath() {
 export function useUnit() {
   const [u, setU] = useState(0.8);
   useEffect(() => {
-    const f = () => setU(innerWidth <= 700 ? 0.9 : Math.min(0.95, Math.max(0.62, innerWidth * 0.000417)));
+    const f = () => setU(innerWidth <= 700 ? 0.8 : Math.min(1.05, Math.max(0.72, Math.min(innerWidth * 0.00052, innerHeight * 0.00098))));
     f();
     addEventListener('resize', f);
     return () => removeEventListener('resize', f);

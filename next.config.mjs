@@ -1,2 +1,3 @@
 /** @type {import('next').NextConfig} */
-export default { reactStrictMode: true, poweredByHeader: false };
+// NEXT_DIST_DIR lets a test build live beside a running `next dev` without overwriting its output.
+export default { reactStrictMode: true, poweredByHeader: false, distDir: process.env.NEXT_DIST_DIR || '.next' };

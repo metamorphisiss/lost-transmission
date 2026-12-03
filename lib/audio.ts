@@ -162,6 +162,37 @@ class Director {
     return buf.duration / rate;
   }
 
+  /** A short burst of filtered noise: pencil on paper, a lens turning. Synthesised, so there is nothing to download or credit. */
+  noise(dur = 0.12, vol = 0.12, freq = 2600) {
+    if (!this.on || !this.ctx) return;
+    const n = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
+    const g = this.ctx.createGain();
+    g.gain.value = vol;
+    src.connect(f).connect(g).connect(this.effects);
+    src.start();
+  }
+
+  /** A soft sine chime: the "signal locked" sound. Synthesised. */
+  tone(freq = 880, dur = 1.4, vol = 0.14) {
+    if (!this.on || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator();
+    o.type = 'sine'; o.frequency.value = freq;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.effects);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+
   /** Muffle everything, as if a door closed (used when a room opens). */
   setMuffled(m: boolean) {
     if (!this.ctx) return;
