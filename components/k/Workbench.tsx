@@ -113,7 +113,7 @@ export function Workbench() {
     if (id === 'valve') audio.loop('wb-valve', 'valve', 0.3);
   };
 
-  useEffect(() => { const f = () => setTicketW(Math.max(280, Math.min(780, innerWidth - 56))); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  useEffect(() => { const f = () => setTicketW(Math.max(280, Math.min(860, innerWidth - 56))); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
 
   // tuned to the worn frequency: the notice goes out, line by line, in order. Lines you never found come through as static.
   const started = useRef(false);
@@ -268,20 +268,20 @@ export function Workbench() {
 
           <AnimatePresence>
             {(printed || !complete) && (
-              <motion.div initial={{ y: -40, opacity: 0, clipPath: 'inset(-90px -90px 100% -90px)' }} animate={{ y: 0, opacity: 1, clipPath: 'inset(-90px -90px -90px -90px)' }} transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }} className="flex flex-col items-center gap-6">
+              <motion.div initial={{ y: -40, opacity: 0, clipPath: 'inset(-90px -90px 100% -90px)' }} animate={{ y: 0, opacity: 1, clipPath: 'inset(-90px -90px -90px -90px)' }} transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }} className="flex w-full max-w-[860px] flex-col items-center gap-6">
                 {near && (
                   <TearTicket torn={torn} onTear={leave} width={ticketW} height={Math.round(ticketW * 0.385)} stubSize={Math.round(ticketW * 0.27)} radius={2} background="#1f1317" color="#f1e6d6" stubBackground="#12090c" border borderColor="#3d2c31" tilt={!reduced} ariaLabel="One-way ticket home. Drag the stub to tear it."
                     stub={
-                      <div className="flex h-full flex-col justify-between p-4 text-[length:calc(20*var(--u))] uppercase tracking-[0.15em]">
+                      <div className="flex h-full flex-col justify-between p-5 text-[length:calc(22*var(--u))] uppercase tracking-[0.15em]">
                         <span className="text-amber">No. 404</span>
                         <span className="text-lettering-muted">Did you mean</span>
                         <a href={guess} className="text-phosphor underline underline-offset-4">{guess === '/' ? 'home' : guess}</a>
                       </div>
                     }>
                     <div className="flex h-full flex-col justify-between p-6 text-left">
-                      <span className="text-[length:calc(20*var(--u))] tracking-[0.18em] text-lettering-muted">KLST &middot; ONE WAY</span>
-                      <SplitFlapText text={printed ? 'HOME 17.17' : 'DEFAULT ROUTE HOME'} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. " tileColor="#1f1317" textColor={printed ? '#9dff7a' : '#f1e6d6'} fontSize={Math.round(32 * u)} padTo={18} gap={2} align="left" loop={false} />
-                      <span className="text-[length:calc(20*var(--u))] text-lettering-muted">Departs <span className="text-amber">17:17</span> &middot; for {BOY}</span>
+                      <span className="text-[length:calc(23*var(--u))] tracking-[0.18em] text-lettering-muted">KLST &middot; ONE WAY</span>
+                      <SplitFlapText text={printed ? 'HOME 17.17' : 'DEFAULT ROUTE HOME'} charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789. " tileColor="#1f1317" textColor={printed ? '#9dff7a' : '#f1e6d6'} fontSize={Math.round(38 * u)} padTo={18} gap={2} align="left" loop={false} />
+                      <span className="text-[length:calc(23*var(--u))] text-lettering-muted">Departs <span className="text-amber">17:17</span> &middot; for {BOY}</span>
                     </div>
                   </TearTicket>
                 )}

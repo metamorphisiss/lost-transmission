@@ -6,14 +6,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { audio } from '@/lib/audio';
 import { ROOMS, findNotice, game, setGame, useGame, visitRoom, type Room } from '@/lib/game';
 import { useNear, usePath, useReducedMotion } from '@/lib/hooks';
-import { DecayCard, DitherVeil, MorphSlider, ParticleText } from './effects';
+import { DecayCard, DitherVeil, ParticleText } from './effects';
 import { HiddenItem } from './Chrome';
 
 export const ROOM_INFO: Record<Room, { title: string; line: string; cover: string }> = {
   1975: { title: 'The studio', line: 'The last record is still on the turntable. Some messages only play backwards.', cover: '/archive/1975.webp' },
   1992: { title: 'The night log', line: 'Seventeen years of entries. One night is missing from the book.', cover: '/archive/1992.webp' },
   2009: { title: 'Camera 4', line: 'Corridor B, from a tape nobody watched. Pause where something moves.', cover: '/archive/2009.webp' },
-  2026: { title: 'Missing', line: 'They are still putting up posters.', cover: '/archive/2026.webp' },
+  2026: { title: 'Missing', line: 'They are still putting up posters. Someone is still waiting by the door.', cover: '/archive/2026.webp' },
   2043: { title: 'Still', line: 'Something forms only for those who do not move.', cover: '/archive/2043.webp' },
 };
 
@@ -153,7 +153,7 @@ function RubPage({ done, onDone }: { done: boolean; onDone: () => void }) {
       </div>
       <div className="flex flex-wrap items-center gap-4">
         {!done && <button onClick={shadeAll} className="key key-sm">Shade the page for me</button>}
-        <p className="text-[length:calc(19*var(--u))] text-[#a99a8c]" aria-live="polite">{done ? 'Pressed into the page by the sheet above it. He wrote the way home.' : 'The paper is pressed hard. Drag across it with the side of a pencil.'}</p>
+        <p className="text-[length:calc(19*var(--u))] text-[#6e5c61]" aria-live="polite">{done ? 'Copied into your notes. It may come in useful at the very end.' : 'The paper is pressed hard. Drag across it with the side of a pencil.'}</p>
       </div>
     </div>
   );
@@ -168,7 +168,7 @@ function NightLog() {
   useEffect(() => { const t = setTimeout(() => setHint(true), 25000); return () => clearTimeout(t); }, []);
   const go = (n: number) => { setPg(n); audio.play('typewriter', 0.3, 0.7); if (n === 1) setSawStub(true); };
   const pages = [
-    { no: 41, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">29.11.1975</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">Fog forecast. Transmitter steady. Nothing to report.<br />Quiet night on the lines.</p><p className="mt-6 text-right">&mdash; V.</p></>) },
+    { no: 41, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">29.11.1975</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">Fog forecast. Transmitter steady. Nothing to report.<br />Quiet night on the lines.</p><p className="mt-5 text-[length:calc(23*var(--u))] leading-9">Tomorrow I read the lost-persons notices again. I always draft them on the pad first, and I press too hard. The shape of every word is left on the page underneath.</p><p className="mt-6 text-right">&mdash; V.</p></>) },
     { no: 42, stub: true, body: null },
     { no: 43, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">1.12.1975</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">The station is off the air. Nobody has come in. I will keep the log anyway.</p><p className="mt-3 text-right">&mdash; V.</p><div className="mt-5"><RubPage done={routeFound} onDone={() => findNotice('route')} /></div></>) },
     { no: 44, body: (<><h3 className="text-[length:calc(22*var(--u))] font-bold">30.11.1992</h3><p className="mt-4 text-[length:calc(23*var(--u))] leading-9">She came again. Seventeen years to the minute. She asked whether the station was on the air. I did not answer.</p><p className="mt-6 text-right">&mdash; V.</p></>) },
@@ -184,14 +184,14 @@ function NightLog() {
         {'stub' in page && page.stub ? (
           <div className="relative h-full min-h-[calc(480*var(--u))]">
             <div className="absolute inset-y-0 left-0 w-[14%] bg-[#e8dcc8]" style={{ clipPath: 'polygon(0 0, 100% 0, 78% 9%, 100% 18%, 70% 29%, 96% 41%, 74% 55%, 100% 68%, 80% 82%, 98% 100%, 0 100%)' }} />
-            <p className="absolute left-[20%] top-1/2 max-w-[60%] -translate-y-1/2 text-[length:calc(23*var(--u))] leading-9 text-[#6e5c61]">A page has been torn out here. Page 42. Only the ragged edge is left.</p>
+            <p className="absolute left-[20%] top-1/2 max-w-[60%] -translate-y-1/2 text-[length:calc(23*var(--u))] leading-9 text-[#6e5c61]">A page has been torn out here. Page 42, the draft. Only the ragged edge is left. Whatever he pressed into it may have gone through to the next sheet.</p>
           </div>
         ) : page.body}
       </div>
       <div className="flex items-center justify-between gap-4">
         <button onClick={() => go(Math.max(0, pg - 1))} disabled={pg === 0} className="key key-sm disabled:opacity-30">&larr; Earlier page</button>
         <p className="text-[length:calc(19*var(--u))] text-lettering-muted" aria-live="polite">
-          {pg === 2 && !routeFound && sawStub ? 'This page is pressed hard, as if something was written on the sheet above it.' : hint && !routeFound && !sawStub ? 'Look at the page numbers.' : ''}
+          {pg === 2 && !routeFound && sawStub ? 'This page is pressed hard, as if something was written on the sheet above it.' : hint && !routeFound && !sawStub ? 'Page 42 is missing. Turn to the page after it.' : ''}
         </p>
         <button onClick={() => go(Math.min(pages.length - 1, pg + 1))} disabled={pg === pages.length - 1} className="key key-sm disabled:opacity-30">Later page &rarr;</button>
       </div>
@@ -225,6 +225,8 @@ function Camera() {
   const [playing, setPlaying] = useState(true);
   const [seen, setSeen] = useState<string | null>(null);
   const [torch, setTorch] = useState(false);
+  const posterQ = useRef<number[][] | null>(null);
+  const nearPoster = useRef(false);
   const hasKnob = useGame((g) => g.found.includes('knob'));
   const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
   const tRef = useRef(0);
@@ -258,7 +260,7 @@ function Camera() {
     const draw = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
       if (playingRef.current) tRef.current = (tRef.current + dt / 40) % 1;
-      if (now - lastUi > 100) { lastUi = now; setT(tRef.current); }
+      if (now - lastUi > 100) { lastUi = now; setT(tRef.current); if (nearPoster.current) setSeen((v) => v ?? 'poster'); }
       const time = tRef.current;
       const pan = Math.sin(now / 4000) * 30;
       panRef.current = pan;
@@ -289,6 +291,11 @@ function Camera() {
         const s0 = wall(side, 0, 0.9), s1 = wall(side, bf, 0.9);
         c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; c.beginPath(); c.moveTo(s0[0], s0[1]); c.lineTo(s1[0], s1[1]); c.stroke();
       });
+      // a poster taped to the left wall: only a pale rectangle in the normal picture
+      const pf1 = depth(0.31), pf2 = depth(0.385);
+      const PQ = [wall('L', pf1, 0.2), wall('L', pf2, 0.2), wall('L', pf2, 0.5), wall('L', pf1, 0.5)];
+      posterQ.current = PQ;
+      poly(PQ, 'rgba(206,196,172,.26)');
       // ceiling lights, with a glow and a streak of reflection on the floor
       [0.08, 0.3, 0.52, 0.72].forEach((d, i) => {
         const f1 = depth(d), f2 = depth(d + 0.05);
@@ -332,6 +339,25 @@ function Camera() {
         l.clearRect(0, 0, 220, 220);
         l.save(); l.beginPath(); l.arc(110, 110, 108, 0, Math.PI * 2); l.clip();
         l.drawImage(canvas.current!, p.x - 44, p.y - 44, 88, 88, 0, 0, 220, 220);
+        // the lens is the only place the poster can be read: a boy in a flat cap, the top corner torn off, a red line under his name
+        nearPoster.current = false;
+        const Q = posterQ.current;
+        if (Q && Math.hypot(p.x - (Q[0][0] + Q[2][0]) / 2, p.y - (Q[0][1] + Q[2][1]) / 2) < 34) {
+          nearPoster.current = true;
+          const [TL, TR, BR, BL] = Q.map(([x, y]) => [(x - (p.x - 44)) * 2.5, (y - (p.y - 44)) * 2.5]);
+          const bq = (u: number, v: number) => { const ax = TL[0] + (TR[0] - TL[0]) * u, ay = TL[1] + (TR[1] - TL[1]) * u, bx = BL[0] + (BR[0] - BL[0]) * u, by = BL[1] + (BR[1] - BL[1]) * u; return [ax + (bx - ax) * v, ay + (by - ay) * v]; };
+          const shape = (pts: number[][], fill: string) => { l.fillStyle = fill; l.beginPath(); pts.forEach(([u, v], i) => { const [x, y] = bq(u, v); if (i) l.lineTo(x, y); else l.moveTo(x, y); }); l.closePath(); l.fill(); };
+          const head = Array.from({ length: 16 }, (_, i) => [0.5 + 0.16 * Math.cos((i / 16) * Math.PI * 2), 0.36 + 0.12 * Math.sin((i / 16) * Math.PI * 2)]);
+          shape([[0, 0], [1, 0], [1, 1], [0, 1]], 'rgba(214,204,176,.9)');
+          shape([[0.2, 0.06], [0.8, 0.06], [0.8, 0.12], [0.2, 0.12]], 'rgba(30,26,24,.85)');
+          shape([[0.3, 0.5], [0.7, 0.5], [0.8, 0.66], [0.2, 0.66]], '#1c1614');
+          shape(head, '#1c1614');
+          shape([[0.34, 0.2], [0.66, 0.2], [0.7, 0.29], [0.3, 0.29]], '#2b241f');
+          shape([[0.66, 0.27], [0.9, 0.3], [0.66, 0.31]], '#2b241f');
+          shape([[0.18, 0.72], [0.82, 0.72], [0.82, 0.75], [0.18, 0.75]], 'rgba(40,34,30,.8)');
+          shape([[0.15, 0.79], [0.85, 0.79], [0.85, 0.83], [0.15, 0.83]], '#c23a43');
+          shape([[0.633, 0], [0.75, 0.056], [0.683, 0.1125], [0.85, 0.1625], [0.8, 0.2375], [1, 0.275], [1, 0]], 'rgb(30,29,27)');
+        }
         const boy = figures(time).find((f) => f.id === 'boy');
         if (boy) {
           const tx = boy.x + pan + boy.h * 0.2, ty = boy.y - boy.h * 0.42;
@@ -388,6 +414,7 @@ function Camera() {
         </div>
         <div aria-live="polite" className="min-h-[calc(90*var(--u))] text-[length:calc(24*var(--u))] leading-10">
           {seen === 'torch' && <p>A boy of about twelve, holding a red torch, looking straight into the camera. <span className="text-lettering-muted">{hasKnob ? 'You have the knob from the floor where he stood.' : 'Something small and metal glints on the floor where he stood.'}</span></p>}
+          {seen === 'poster' && <p>A missing-person poster, taped to the wall and yellowed with age.</p>}
           {seen === 'boy' && <p>A small figure stands in the corridor, too far away and too dark to make out. <span className="text-lettering-muted">Look closer with the lens.</span></p>}
           {seen === 'op' && <p className="text-ink">The night operator, at the end of the corridor. He is walking toward the boy.</p>}
           {!seen && <p className="text-lettering-muted">The tape runs ten minutes. The marks above the bar show where something moves. Pause there and move the lens over anything that does not belong.</p>}
@@ -413,33 +440,156 @@ function poster(lines: { big: string; who: string; seen: string; req: string }):
   x.fillStyle = '#b8323a'; x.fillText(lines.req.slice(0, 34), 450, 1090);
   return c.toDataURL('image/jpeg', 0.85);
 }
-const posters = new Map<string, { image: string }[]>();
+/* ---------- 2026: the wall. Decades of lost requests, pasted over each other, and one poster you have seen before ---------- */
+type Head = 'plain' | 'hood' | 'hair' | 'specs' | 'cap-r' | 'cap-l';
+type Tear = 'tr' | 'tl' | 'bl' | 'br' | null;
+type WP = { id: number; x: number; y: number; rot: number; layer: number; paper: string; head: Head; tear: Tear; line: boolean; name: string; req: string; date: string; fate: string; twin?: boolean; you?: boolean };
+const W_NAMES = ['M. HOLLIS', 'J. PARRY', 'E. VANCE', 'T. OKORO', 'R. WELLS', 'A. DUNNE', 'S. KAPUR', 'L. BRANT', 'D. ROSSI', 'K. ABARA', 'P. MARSH', 'H. LINDQVIST', 'C. REYES', 'F. OAKLEY', 'B. TANAKA', 'N. CROSS'];
+const W_REQS = ['/grandma/recipe', '/missing/cat', '/exam-results', '/y2k/survived', '/my-first-blog', '/old/photographs', '/last/train', '/summer/1983', '/dads/number', '/the/blue/door', '/school/reunion', '/forgotten/password', '/where/is/mum', '/lost/keys'];
+const W_FATES = ['never found', 'found a week later', 'still waiting', 'came home in the spring', 'nobody ever asked', 'found, then lost again'];
+const PAPERS = ['#d8cbb8', '#cfc2a9', '#e0d5c0', '#c9bba2'];
+const TEAR_BASE = [[0, 0], [76, 0], [90, 9], [82, 18], [102, 26], [96, 38], [120, 44], [120, 160], [0, 160]];
+const tearPts = (t: Exclude<Tear, null>) => TEAR_BASE.map(([x, y]) => `${t === 'tl' || t === 'bl' ? 120 - x : x},${t === 'bl' || t === 'br' ? 160 - y : y}`).join(' ');
+const HEAD_WORD: Record<Head, string> = { plain: 'a bare head', hood: 'a hood', hair: 'long hair', specs: 'glasses', 'cap-r': 'a flat cap, brim to the right', 'cap-l': 'a flat cap, brim to the left' };
+const describe = (p: WP) => `${p.you ? 'a poster with your name' : `${p.name}, in ${HEAD_WORD[p.head]}`}${p.tear ? `, ${{ tr: 'top-right', tl: 'top-left', bl: 'bottom-left', br: 'bottom-right' }[p.tear]} corner torn` : ''}${p.line ? ', a red line under the name' : ''}`;
+
+function buildWall(path: string): WP[] {
+  const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+  const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+  let id = 0;
+  const mk = (o: Partial<WP>): WP => ({ id: id++, x: 0, y: 0, rot: rnd(-3, 3), layer: 0, paper: pick(PAPERS), head: 'plain', tear: null, line: false, name: pick(W_NAMES), req: pick(W_REQS), date: `${String(1 + Math.floor(Math.random() * 28)).padStart(2, '0')}.${String(1 + Math.floor(Math.random() * 12)).padStart(2, '0')}.${1953 + Math.floor(Math.random() * 72)}`, fate: pick(W_FATES), ...o });
+  const feat = () => {
+    const head = pick<Head>(['plain', 'plain', 'hood', 'hood', 'hair', 'hair', 'specs', 'cap-l', 'cap-r']);
+    const tear = pick<Tear>([null, null, null, 'tl', 'bl', 'br', 'tr']);
+    let line = Math.random() < 0.28;
+    if (head === 'cap-r' && tear === 'tr') line = false; // only the real one has all three
+    return { head, tear, line };
+  };
+  const out: WP[] = [];
+  const cols = 8, rows = 3;
+  const cells: [number, number][] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
+  const twinCell = pick<[number, number]>([[2, 1], [3, 1], [4, 1], [5, 1], [3, 0], [4, 2]]);
+  // the near-twins: each one differs from the real poster in exactly one detail
+  const decoys: Partial<WP>[] = [
+    { head: 'cap-r', tear: 'tr', line: false }, { head: 'cap-r', tear: 'tl', line: true }, { head: 'cap-l', tear: 'tr', line: true },
+    { head: 'hood', tear: 'tr', line: true }, { head: 'cap-r', tear: null, line: true },
+  ];
+  const free = cells.filter(([c, r]) => !(c === twinCell[0] && r === twinCell[1])).sort(() => Math.random() - 0.5);
+  const cellXY = (c: number, r: number) => ({ x: -1 + c * 12.6 + rnd(-1.2, 1.2), y: 1 + r * 31 + rnd(-2, 2) });
+  let d = 0;
+  cells.forEach(([c, r]) => {
+    if (c === twinCell[0] && r === twinCell[1]) return;
+    const i = free.findIndex(([fc, fr]) => fc === c && fr === r);
+    out.push(mk({ ...cellXY(c, r), ...(i >= 0 && i < decoys.length ? decoys[d++] : feat()) }));
+  });
+  const tp = cellXY(twinCell[0], twinCell[1]);
+  const twin = mk({ ...tp, head: 'cap-r', tear: 'tr', line: true, twin: true, rot: -1.5 });
+  out.push(twin);
+  // a few late posters pasted half over their neighbours, snapped to the grid so the wall stays readable
+  free.slice(decoys.length, decoys.length + 6).forEach(([c, r]) => { const b = cellXY(c, r); out.push(mk({ x: b.x + rnd(4, 7), y: b.y + rnd(10, 15), layer: 1, ...feat() })); });
+  // two posters pasted over the real one, one of them a late arrival with your name on it
+  out.push(mk({ x: tp.x + 2.5, y: tp.y - 19, layer: 1, ...feat() }));
+  out.push(mk({ x: tp.x - 3.5, y: tp.y + 21, layer: 1, ...feat() }));
+  out.push(mk({ x: tp.x + 5, y: tp.y + 3, layer: 2, you: true, name: 'YOU', req: path.toUpperCase().slice(0, 18), fate: 'printed this morning', date: new Date().toLocaleDateString('en-GB') }));
+  free.slice(decoys.length + 6, decoys.length + 8).forEach(([c, r]) => { const b = cellXY(c, r); out.push(mk({ x: b.x - rnd(3, 6), y: b.y + rnd(8, 12), layer: 2, ...feat() })); });
+  return out;
+}
+
+function PosterArt({ p }: { p: WP }) {
+  const cap = '#2b241f', dark = '#1c1614';
+  return (
+    <svg viewBox="0 0 120 160" className="h-full w-full" aria-hidden>
+      {p.tear && <defs><clipPath id={`cp${p.id}`}><polygon points={tearPts(p.tear)} /></clipPath></defs>}
+      <g clipPath={p.tear ? `url(#cp${p.id})` : undefined}>
+        <rect width="120" height="160" fill={p.paper} />
+        <text x="60" y="22" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="15" fill="#12090c">MISSING</text>
+        {p.you ? <text x="60" y="68" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="34" fill="#b8323a">?</text> : (
+          <g>
+            {p.head === 'hood' && <path d="M36 62 Q36 34 60 32 Q84 34 84 62 L90 84 L30 84Z" fill={cap} />}
+            {p.head === 'hair' && <path d="M38 52 Q40 30 60 30 Q80 30 82 52 L86 92 L72 92 L72 60 L48 60 L48 92 L34 92Z" fill={cap} />}
+            <polygon points="36,80 84,80 96,105.6 24,105.6" fill={dark} />
+            <circle cx="60" cy="57.6" r="19.2" fill={dark} />
+            {p.head === 'specs' && <g fill="none" stroke={p.paper} strokeWidth="1.8"><circle cx="53" cy="57" r="5" /><circle cx="67" cy="57" r="5" /><path d="M58 57h4" /></g>}
+            {p.head === 'cap-r' && <g fill={cap}><polygon points="40.8,32 79.2,32 84,46.4 36,46.4" /><polygon points="79.2,43.2 108,48 79.2,49.6" /></g>}
+            {p.head === 'cap-l' && <g fill={cap}><polygon points="40.8,32 79.2,32 84,46.4 36,46.4" /><polygon points="40.8,43.2 12,48 40.8,49.6" /></g>}
+          </g>
+        )}
+        <text x="60" y="119" textAnchor="middle" fontFamily="monospace" fontWeight="700" fontSize="10" fill="#12090c">{p.name}</text>
+        {p.line && <rect x="18" y="126.4" width="84" height="5.5" fill="#c23a43" />}
+        <text x="60" y="145" textAnchor="middle" fontFamily="monospace" fontSize="6" fill="#6e5c61">LAST REQUEST</text>
+        <text x="60" y="153" textAnchor="middle" fontFamily="monospace" fontSize="7" fill="#9b2f37">{p.req}</text>
+      </g>
+    </svg>
+  );
+}
+
+/** 2026: the station door is gone under paper. Search it by torchlight, peel poster after poster, and find the one you saw on the tape. */
 function Missing() {
   const path = usePath() || '/';
-  const [items, setItems] = useState<{ image: string }[] | null>(null);
+  const reduced = useReducedMotion();
+  const solved = useGame((s) => s.notice.includes('signal'));
+  const posters = useMemo(() => buildWall(path), [path]);
+  const twin = posters.find((p) => p.twin)!;
+  const [gone, setGone] = useState<number[]>([]);
+  const [msg, setMsg] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  const beam = useRef<HTMLDivElement>(null);
+  const aim = (x: number, y: number) => { if (beam.current) beam.current.style.background = `radial-gradient(circle clamp(130px,15vw,210px) at ${x}px ${y}px, rgba(8,4,5,0) 0%, rgba(8,4,5,.5) 55%, rgba(8,4,5,.97) 100%)`; };
+  useEffect(() => { const r = box.current?.getBoundingClientRect(); if (r) aim(r.width / 2, r.height / 2); }, []);
+  useEffect(() => { audio.loop('drone', 'drone', 0); audio.loop('hum', 'hum', 0); return () => { audio.loop('drone', 'drone', game().openRoom ? 0.15 : 0.5); audio.loop('hum', 'hum', 0.25); }; }, []);
+  // a nudge, but only after a long time with nothing found
   useEffect(() => {
-    const day = new Date().toLocaleDateString('en-GB');
-    const key = `${path}|${day}`;
-    if (!posters.has(key)) posters.set(key, [
-      { image: poster({ big: 'MISSING', who: 'BOY, 12', seen: 'LAST SEEN 30.11.1975', req: 'A PAGE NOBODY BUILT' }) },
-      { image: poster({ big: 'MISSING', who: 'YOU', seen: `LAST SEEN ${day}`, req: path.toUpperCase() }) },
-    ]);
-    setItems(posters.get(key)!);
-    audio.loop('drone', 'drone', 0); audio.loop('hum', 'hum', 0);
-    // hand the building back at the level it should be: quiet if another room is open, full if we're back in the station
-    return () => { audio.loop('drone', 'drone', game().openRoom ? 0.15 : 0.5); audio.loop('hum', 'hum', 0.25); };
-  }, [path]);
+    if (solved) return;
+    const a = window.setTimeout(() => setMsg((m) => m || 'You have seen a poster like one of these before. On a wall, a long way from here.'), 80000);
+    const b = window.setTimeout(() => setMsg((m) => (m && !m.startsWith('You have seen') ? m : 'Camera 4, 2009. The wall on the left, between the doors. Remember what was printed on it.')), 170000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [solved]);
+
+  const peel = (p: WP) => {
+    if (gone.includes(p.id)) return;
+    setGone((g) => [...g, p.id]);
+    audio.play('tear', 0.45, 1.1 + Math.random() * 0.4);
+    if (p.twin) { setMsg(''); findNotice('signal'); audio.tone(660, 1.6, 0.1); return; }
+    audio.play('whisper2', 0.12, 0.6 + Math.random() * 0.3);
+    setMsg(p.you ? 'Your own poster. It peels away easily. Another will be printed.' : `${p.date}, ${p.name}. Last request ${p.req}: ${p.fate}.`);
+  };
+  const sorted = [...posters].sort((a, b) => a.layer - b.layer || a.id - b.id);
+  const W = 11.5; // poster width, % of the wall
+
   return (
-    <div className="relative grid h-full w-full place-items-center px-8">
-      <div className="grid w-full max-w-[1480px] items-center gap-12 lg:grid-cols-[calc(440*var(--u))_1fr]">
-        <div className="relative mx-auto aspect-[3/4] w-[min(440px,80vw)] shadow-[0_30px_80px_rgba(0,0,0,.7)]">
-          {items && <MorphSlider items={items} autoplay autoplayDelay={4200} loop showControls={false} showIndicators={false} showCaptions={false} intensity={0.8} radius={0} />}
+    <div className="px-6 pb-4">
+      <div
+        ref={box}
+        onPointerMove={(e) => { const r = box.current!.getBoundingClientRect(); aim(e.clientX - r.left, e.clientY - r.top); }}
+        className="relative mx-auto h-[calc(100dvh-17rem)] min-h-[360px] w-full max-w-[1600px] overflow-hidden border border-hairline"
+        style={{ background: 'linear-gradient(180deg,#1b1415,#120b0c)' }}
+        role="group" aria-label="The station door, buried under missing-person posters"
+      >
+        {/* what was hidden behind the poster you saw on the tape */}
+        <div aria-hidden className="absolute" style={{ left: `${twin.x + 1.5}%`, top: `${twin.y + 14}%`, width: `${W - 2}%`, transform: 'rotate(-3deg)' }}>
+          <p className="bg-[#e6dcc4] p-2 text-center text-[length:calc(15*var(--u))] italic leading-6 text-[#2a1d21]" style={{ fontFamily: '"Segoe Script","Bradley Hand",cursive' }}>For whoever finishes this: tell him to knock three times at the door and wait under the light. &mdash; V.</p>
         </div>
-        <div className="flex flex-col gap-6 text-[length:calc(24*var(--u))] leading-10">
-          <p className="text-lettering-muted">Every year someone puts up a new poster on the station door.</p>
-          <p>This year the face is gone, and the name is <span className="text-ink">yours</span>.</p>
-          <p className="text-lettering-muted">Everyone stuck behind Ansel&rsquo;s request is stuck with him. Finish the notice and the line moves.</p>
-        </div>
+        <AnimatePresence>
+          {sorted.filter((p) => !gone.includes(p.id)).map((p) => (
+            <motion.button
+              key={p.id} onClick={() => peel(p)} onFocus={(e) => { const r = box.current!.getBoundingClientRect(), t = e.currentTarget.getBoundingClientRect(); aim(t.left - r.left + t.width / 2, t.top - r.top + t.height / 2); }}
+              initial={false} exit={reduced ? { opacity: 0 } : { rotate: p.rot + 16, x: 50, y: -70, opacity: 0, transition: { duration: 0.55, ease: 'easeIn' } }}
+              aria-label={`Poster: ${describe(p)}. Last request ${p.req}. Peel it off.`}
+              className="absolute cursor-pointer shadow-[0_6px_16px_rgba(0,0,0,.55)] outline-none focus-visible:ring-2 focus-visible:ring-phosphor"
+              style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${W}%`, aspectRatio: '3/4', rotate: p.rot, transformOrigin: '0 0', zIndex: p.layer * 100 + p.id }}
+            >
+              <PosterArt p={p} />
+            </motion.button>
+          ))}
+        </AnimatePresence>
+        {/* the dark: only the circle around your light can be read */}
+        <div ref={beam} aria-hidden className="pointer-events-none absolute inset-0 z-[1000]" style={{ background: 'radial-gradient(circle 170px at 50% 50%, rgba(8,4,5,0) 0%, rgba(8,4,5,.97) 100%)' }} />
+      </div>
+      <div className="mx-auto mt-4 flex min-h-[calc(110*var(--u))] max-w-[1600px] flex-col gap-2 text-[length:calc(22*var(--u))] leading-9" aria-live="polite">
+        {solved && gone.includes(twin.id)
+          ? <p className="text-phosphor">Behind it, in a careful hand: &ldquo;For whoever finishes this: tell him to knock three times at the door and wait under the light.&rdquo; It is in your notes now. It may come in useful at the very end.</p>
+          : <p className="text-lettering-muted">{msg || 'Every request that never arrived ends up on this wall. The light only reaches so far. Peel a poster to see what is under it.'}</p>}
       </div>
     </div>
   );

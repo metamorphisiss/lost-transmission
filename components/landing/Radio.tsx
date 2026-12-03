@@ -90,7 +90,7 @@ export function Radio({ arrived }: { arrived: boolean }) {
                 <span aria-hidden className="text-lettering-muted transition group-open:rotate-90">&rarr;</span>
               </summary>
               <p className="mt-4 max-w-xl pl-[4rem] text-[16px] leading-7 text-lettering-muted">
-                KLST read lost-person notices on the air. On the night of 30 November 1975 {OPERATOR} was reading one for a twelve-year-old boy called {BOY}, lost in the fog, when the transmitter died at 17:17. The notice was never finished. Every page that does not exist on this site ends up at his desk, waiting in the queue behind that one. Finish the notice and the line moves.
+                KLST read lost-person notices on the air. On the night of 30 November 1975 {OPERATOR} was reading one for a twelve-year-old boy called {BOY}, lost in the fog, when the transmitter died at 17:17. The notice was never finished. Every page that does not exist on this site ends up at his desk, waiting in the queue behind that one. Finish the notice and the line moves. <a href="/?intro=1" className="underline">Watch the story again.</a>
               </p>
             </details>
             <Link href="/credits" className="group grid grid-cols-[3rem_1fr_auto] items-baseline gap-4 border-b border-hairline py-5 hover:bg-lettering/[0.04]">

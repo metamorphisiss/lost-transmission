@@ -75,7 +75,7 @@ export function visitRoom(r: Room) {
 export const itemSrc = (id: ItemId) => (id === 'eye' ? '/items/eye.png' : `/items/${id}.svg`);
 
 /** What the visitor should do next, in the station's own words, and where it happens. */
-export function objective(s: { found: ItemId[]; installed: ItemId[]; fragments: number[]; tuned: boolean; located: boolean }): { text: string; target: string } {
+export function objective(s: { found: ItemId[]; installed: ItemId[]; fragments: number[]; tuned: boolean; located: boolean; notice: string[] }): { text: string; target: string } {
   if (!s.found.includes('antenna')) return { text: 'WATCH THE BOARD', target: 'gate' };
   if (s.fragments.length < 5) return { text: `TAKE THE CALLS ${s.fragments.length}/5`, target: 'receiver' };
   if (!s.located) return { text: 'MARK WHERE HE IS ON THE MAP', target: 'receiver' };
@@ -84,6 +84,7 @@ export function objective(s: { found: ItemId[]; installed: ItemId[]; fragments: 
   if (!s.found.includes('knob')) return { text: 'CAMERA 4, 2009', target: 'archive' };
   if (!s.found.includes('crystal')) return { text: 'THE DARK YEAR 2043', target: 'archive' };
   if (!s.found.includes('eye')) return { text: 'THE CORRIDOR', target: 'corridor' };
+  if (!s.notice.includes('signal')) return { text: 'THE DOOR, 2026', target: 'archive' };
   if (s.installed.length < 6) return { text: `REBUILD THE RADIO ${s.installed.length}/6`, target: 'workbench' };
   return { text: 'TUNE TO WHAT IS ENGRAVED', target: 'exit' };
 }

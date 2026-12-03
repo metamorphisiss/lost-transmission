@@ -6,9 +6,10 @@
 export const BOY = 'Ansel';
 export const OPERATOR = 'Mr. Vale';
 
-export type NoticeId = 'who' | 'seen' | 'mother' | 'stay' | 'torch' | 'route' | 'plea' | 'air';
+export type NoticeId = 'who' | 'signal' | 'seen' | 'mother' | 'stay' | 'torch' | 'route' | 'plea' | 'air';
 export const NOTICE: { id: NoticeId; text: string; from: string }[] = [
   { id: 'who', text: 'Attention, all listeners. A boy is lost in the fog. His name is Ansel. He is twelve years old.', from: 'the lost-requests board' },
+  { id: 'signal', text: 'Ansel, when you reach the door of the house, knock three times and wait under the light.', from: 'behind a poster, 2026' },
   { id: 'seen', text: 'He was last seen at the bus shelter on Harrow Road, just after four, in the fog.', from: 'the voices of that night' },
   { id: 'mother', text: 'His mother is waiting at the front window. She has left the light on.', from: 'the operator, on the phone' },
   { id: 'stay', text: 'Ansel, if you can hear this: stay where there is light. Do not walk on.', from: 'the last record, 1975' },
@@ -23,6 +24,8 @@ export const WALK: { q: string; options: string[]; answer: number; ok: string; n
     ok: 'I see the chemist. The window is dark but the pavement is there.', no: 'There is only a wall here. I am going back to the shelter.' },
   { q: 'Which house?', options: ['The first house', 'The house with the green gate', 'The third house'], answer: 2,
     ok: 'The third. There is a light on in the window.', no: 'Nobody answers. I am going back to the corner.' },
+  { q: 'He is at the door of the house. What should he do?', options: ['Go round the back', 'Knock three times and wait under the light', 'Call for his mother from the road'], answer: 1,
+    ok: 'I knocked three times. The light is warm. Someone is coming down the hall.', no: 'I tried that. The door will not open. I am going back to the step.' },
 ];
 export const noticeIndex = (id: NoticeId) => NOTICE.findIndex((n) => n.id === id);
 
@@ -78,3 +81,20 @@ export const CALLS: CallDef[] = [
 ];
 /** Where Ansel really is, as the map names it. */
 export const WHERE = 'shelter';
+
+
+/**
+ * The opening narration, shown on a first visit. Each scene is a caption over the fog, with the clock of that night.
+ * It sets up the mystery (why did Ansel go missing, why did the radio die) and why it concerns the visitor, and gives no answer.
+ */
+export type IntroScene = { clock: string; text: (years: number) => string; ms: number; dead?: boolean; cut?: boolean };
+export const INTRO: IntroScene[] = [
+  { clock: '30.11.1975 \u00b7 16:48', ms: 4200, text: () => 'Fog on Harrow Road. A twelve-year-old boy called Ansel cannot see the next streetlamp.' },
+  { clock: '30.11.1975 \u00b7 16:48', ms: 5000, text: () => 'He calls the one number he knows by heart: KLST, a local radio station. The night operator, Mr. Vale, tells him to wait where there is light.' },
+  { clock: '30.11.1975 \u00b7 17:16', ms: 4200, text: () => 'At 17:16, Vale begins to read Ansel\u2019s notice on the air, so that anyone listening can help bring him home.' },
+  { clock: '30.11.1975 \u00b7 17:17', ms: 4200, dead: true, cut: true, text: () => 'At 17:17 the transmitter dies, in the middle of a sentence. KLST has been silent ever since.' },
+  { clock: '', ms: 4400, dead: true, text: () => 'Ansel was never found. No one ever learned why he left the shelter. No one ever learned why the radio died.' },
+  { clock: '', ms: 2800, dead: true, text: () => 'Some say it was the same question.' },
+  { clock: '', ms: 5800, dead: true, text: (y) => `That was ${y} years ago. But every address that does not exist still sends its request somewhere. They all end up at that desk, in the queue behind his notice.` },
+  { clock: '', ms: 3600, dead: true, text: () => 'You have just sent one. Yours is next.' },
+];
